@@ -246,8 +246,8 @@ def _json(payload: dict[str, Any]) -> str:
 
 SEARCH_DESCRIPTION = (
     "Search The Agency's on-disk specialist agent roster without loading all "
-    "agents into the prompt. Use this when the user asks for an Agency/Data "
-    "Swami specialist, role, discipline, or wants help choosing the right agent."
+    "agents into the prompt. Use this when the user asks for an Agency "
+    "specialist, role, discipline, or wants help choosing the right agent."
 )
 SEARCH_SCHEMA = {
     "name": "agency_agents_search",
@@ -546,7 +546,7 @@ def readme(agent_count: int) -> str:
         Example:
 
         ```text
-        For this Data Swami build, use the agency-agents-router plugin to pick
+        For this project, use the agency-agents-router plugin to pick
         relevant Agency specialists. Search first, then delegate to selected agents
         such as frontend, backend, UX, QA, data engineering, and product strategy as
         needed. Load/delegate each specialist on demand rather than loading all
