@@ -622,7 +622,7 @@ Finding, evaluating, and synthesizing existing evidence rather than generating n
 
 ### Scenario 5: Full Agency Product Discovery
 
-**Your Team**: All 8 divisions working in parallel on a single mission.
+**Your Team**: Specialists from multiple [divisions](divisions.json) working in parallel on a single mission.
 
 See the **[Nexus Spatial Discovery Exercise](examples/nexus-spatial-discovery.md)** -- a complete example where 8 agents (Product Trend Researcher, Backend Architect, Brand Guardian, Growth Hacker, Support Responder, UX Researcher, Project Shepherd, and XR Interface Architect) were deployed simultaneously to evaluate a software opportunity and produce a unified product plan covering market validation, technical architecture, brand strategy, go-to-market, support systems, UX research, project execution, and spatial UI design.
 
