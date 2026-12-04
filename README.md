@@ -66,7 +66,7 @@ Each agent file contains:
 
 Browse the agents below and copy/adapt the ones you need!
 
-### Option 4: Use with Other Tools (GitHub Copilot, Antigravity, Gemini CLI, OpenCode, OpenClaw, Cursor, Aider, Windsurf, Kimi Code, Codex, Osaurus, Hermes, Mistral Vibe, DeepSeek Harness)
+### Option 4: Use with Other Tools (GitHub Copilot, Antigravity, Gemini CLI, OpenCode, OpenClaw, Cursor, Aider, Windsurf, Kimi Code, Codex, Osaurus, Hermes, Mistral Vibe, DeepSeek Harness, MiniMax Code)
 
 ```bash
 # Step 1 -- generate integration files for all supported tools
@@ -90,6 +90,7 @@ Browse the agents below and copy/adapt the ones you need!
 ./scripts/install.sh --tool hermes
 ./scripts/install.sh --tool vibe
 ./scripts/install.sh --tool dsh
+./scripts/install.sh --tool mcode
 ```
 
 **Install only the teams you need** (not everyone wants every division):
@@ -756,6 +757,7 @@ The Agency works natively with Claude Code, and ships conversion + install scrip
 - **Osaurus** -- `SKILL.md` skills -> `~/.osaurus/skills/`
 - **[Hermes](integrations/hermes/README.md)** -- lazy-router plugin -> `~/.hermes/plugins/`
 - **[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)** — `SKILL.md` skills → `~/.dsh/skills/` (user) or `.dsh/skills/` (project)
+- **[MiniMax Code](https://code.minimax.io)** — `SKILL.md` skills → `~/.minimax/skills/` (user) or `.minimax/skills/` (project)
 
 ---
 
@@ -1092,6 +1094,34 @@ Activate in DeepSeek Harness — user- and model-invocable by default:
 ```
 
 See [integrations/dsh/README.md](integrations/dsh/README.md) for details.
+</details>
+
+<details>
+<summary><strong>MiniMax Code</strong></summary>
+
+Each agent becomes a MiniMax Code skill (`SKILL.md` with Agent-Skills frontmatter) in `${MINIMAX_DATA_DIR:-$HOME/.minimax}/skills/agency-<slug>/`.
+
+```bash
+./scripts/convert.sh --tool mcode
+./scripts/install.sh --tool mcode
+```
+
+Custom data directory:
+```bash
+MINIMAX_DATA_DIR=/path/to/mcode-data ./scripts/install.sh --tool mcode
+```
+
+Project-scoped install (run from your project root):
+```bash
+./scripts/install.sh --tool mcode --path .minimax/skills
+```
+
+Activate in MiniMax Code with `/skills` or by slash command:
+```
+/agency-frontend-developer review this React component
+```
+
+See [integrations/mcode/README.md](integrations/mcode/README.md) for details.
 </details>
 
 ---
