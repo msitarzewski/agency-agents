@@ -275,6 +275,25 @@ assert_eq 0 "$RUN_STATUS" "DSH_SKILLS_DIR install exits 0"
   && pass "DSH_SKILLS_DIR leaves DSH_HOME unused" \
   || fail "DSH_SKILLS_DIR leaves DSH_HOME unused"
 
+# Pi installs to ~/.agents/skills by default; PI_SKILLS_DIR is the more
+# specific destination override and wins when both point somewhere.
+home="$(sandbox pi-skills-dir)"
+pi_skills="$home/project/.agents/skills"
+RUN_OUT="$(HOME="$home" PI_SKILLS_DIR="$pi_skills" "$INSTALL" \
+  --no-interactive --no-convert --tool pi --agent "$FIRST_ENG_SLUG" 2>&1)"; RUN_STATUS=$?
+assert_eq 0 "$RUN_STATUS" "PI_SKILLS_DIR install exits 0"
+[[ -f "$pi_skills/agency-$FIRST_ENG_SLUG/SKILL.md" ]] \
+  && pass "PI_SKILLS_DIR installs skills into the override dir" \
+  || fail "PI_SKILLS_DIR installs skills into the override dir"
+
+home="$(sandbox pi-default)"
+RUN_OUT="$(HOME="$home" "$INSTALL" --no-interactive --no-convert \
+  --tool pi --agent "$FIRST_ENG_SLUG" 2>&1)"; RUN_STATUS=$?
+assert_eq 0 "$RUN_STATUS" "default Pi install exits 0"
+[[ -f "$home/.agents/skills/agency-$FIRST_ENG_SLUG/SKILL.md" ]] \
+  && pass "default Pi install lands in ~/.agents/skills" \
+  || fail "default Pi install lands in ~/.agents/skills"
+
 # ---------------------------------------------------------------------------
 # 4. Paths with spaces (regression: word-splitting in the install loop)
 # ---------------------------------------------------------------------------
