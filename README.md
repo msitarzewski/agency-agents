@@ -66,7 +66,7 @@ Each agent file contains:
 
 Browse the agents below and copy/adapt the ones you need!
 
-### Option 4: Use with Other Tools (GitHub Copilot, Antigravity, Gemini CLI, OpenCode, OpenClaw, Cursor, Aider, Windsurf, Kimi Code, Codex, Osaurus, Hermes, Mistral Vibe, DeepSeek Harness)
+### Option 4: Use with Other Tools (GitHub Copilot, Antigravity, Gemini CLI, OpenCode, OpenClaw, Cursor, Aider, Windsurf, Kimi Code, Codex, Osaurus, Hermes, Mistral Vibe, DeepSeek Harness, Pi)
 
 ```bash
 # Step 1 -- generate integration files for all supported tools
@@ -90,6 +90,7 @@ Browse the agents below and copy/adapt the ones you need!
 ./scripts/install.sh --tool hermes
 ./scripts/install.sh --tool vibe
 ./scripts/install.sh --tool dsh
+./scripts/install.sh --tool pi
 ```
 
 **Install only the teams you need** (not everyone wants every division):
@@ -756,6 +757,7 @@ The Agency works natively with Claude Code, and ships conversion + install scrip
 - **Osaurus** -- `SKILL.md` skills -> `~/.osaurus/skills/`
 - **[Hermes](integrations/hermes/README.md)** -- lazy-router plugin -> `~/.hermes/plugins/`
 - **[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)** — `SKILL.md` skills → `~/.dsh/skills/` (user) or `.dsh/skills/` (project)
+- **[Pi](https://github.com/badlogic/pi-mono)** — `SKILL.md` skills → `~/.agents/skills/` (user) or `.agents/skills/` (project)
 
 ---
 
@@ -1092,6 +1094,29 @@ Activate in DeepSeek Harness — user- and model-invocable by default:
 ```
 
 See [integrations/dsh/README.md](integrations/dsh/README.md) for details.
+</details>
+
+<details>
+<summary><strong>Pi</strong></summary>
+
+Each agent becomes a Pi skill (`SKILL.md` with Agent-Skills frontmatter) in `~/.agents/skills/agency-<slug>/`. Pi implements the Agent Skills specification, so skills are discovered automatically — no config file to edit.
+
+```bash
+./scripts/convert.sh --tool pi
+./scripts/install.sh --tool pi
+```
+
+Project-scoped install (run from your project root):
+```bash
+PI_SKILLS_DIR=.agents/skills ./scripts/install.sh --tool pi
+```
+
+Activate in Pi — user- and model-invocable by default:
+```
+/skill:agency-frontend-developer review this React component
+```
+
+See [integrations/pi/README.md](integrations/pi/README.md) for details.
 </details>
 
 ---
