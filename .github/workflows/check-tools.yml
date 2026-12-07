@@ -31,6 +31,9 @@ jobs:
       - name: Refuse symlinked conversion output directories
         run: bash scripts/test-convert-symlink-output.sh
 
+      - name: Preserve unrelated files with custom --out
+        run: bash scripts/test-convert-out-preserves-existing.sh
+
       - name: Validate converted outputs (round-trip, strict parse, counts, drift)
         # Drift is advisory on pull requests (agent PRs always move their own manifest line;
         # maintainers regenerate at landing) and enforced on pushes to main.
