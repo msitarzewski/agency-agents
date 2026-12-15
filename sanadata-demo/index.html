@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="fa" dir="rtl" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="سنادیتا؛ طراحی و توسعه سایت‌های حرفه‌ای، سریع، امن و واکنش‌گرا">
+  <title>سنادیتا | طراحی و توسعه وب‌سایت</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ink: "#102A43",
+            brand: "#2367B7",
+            cyan: "#20B7A6",
+            sand: "#F5F8FC"
+          },
+          fontFamily: {
+            sans: ["Vazirmatn", "Tahoma", "Arial", "sans-serif"]
+          },
+          boxShadow: {
+            soft: "0 18px 50px rgba(16, 42, 67, 0.10)"
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: Vazirmatn, Tahoma, Arial, sans-serif; }
+    .hero-grid {
+      background-image:
+        linear-gradient(rgba(35, 103, 183, .055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(35, 103, 183, .055) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    .menu-open { display: flex !important; }
+  </style>
+</head>
+<body class="bg-white text-ink antialiased">
+  <header id="header" class="fixed inset-x-0 top-0 z-50 border-b border-transparent bg-white/90 transition-all backdrop-blur-md">
+    <nav class="mx-auto flex h-[76px] max-w-7xl items-center justify-between px-5 lg:px-8" aria-label="ناوبری اصلی">
+      <a href="#top" class="flex items-center gap-3" aria-label="صفحه اصلی سنادیتا">
+        <span class="grid h-11 w-11 place-items-center rounded-2xl bg-brand text-white shadow-lg shadow-brand/20">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9Z" stroke="currentColor" stroke-width="1.7"/>
+            <path d="m4 7.5 8 4.5 8-4.5M12 12v9" stroke="currentColor" stroke-width="1.7"/>
+          </svg>
+        </span>
+        <span class="text-xl font-extrabold">سنادیتا</span>
+      </a>
+
+      <button id="menuButton" type="button" class="grid h-11 w-11 place-items-center rounded-xl border border-slate-200 lg:hidden" aria-expanded="false" aria-controls="mainMenu" aria-label="باز کردن منو">
+        <svg id="menuIcon" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+
+      <div id="mainMenu" class="absolute right-5 left-5 top-[68px] hidden flex-col gap-1 rounded-2xl border border-slate-100 bg-white p-3 shadow-soft lg:static lg:flex lg:flex-row lg:items-center lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none">
+        <a class="rounded-xl px-4 py-3 text-sm font-medium hover:bg-sand lg:py-2" href="#services">خدمات</a>
+        <a class="rounded-xl px-4 py-3 text-sm font-medium hover:bg-sand lg:py-2" href="#process">فرآیند کار</a>
+        <a class="rounded-xl px-4 py-3 text-sm font-medium hover:bg-sand lg:py-2" href="#benefits">مزایا</a>
+        <a class="rounded-xl px-4 py-3 text-sm font-medium hover:bg-sand lg:py-2" href="#article">راهنما</a>
+        <a class="mt-2 rounded-xl bg-brand px-5 py-3 text-center text-sm font-bold text-white transition hover:-translate-y-0.5 hover:bg-[#195697] lg:mt-0 lg:mr-3" href="#contact">درخواست مشاوره</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero-grid relative overflow-hidden pt-[76px]">
+      <div class="absolute -right-28 top-20 h-72 w-72 rounded-full bg-cyan/10 blur-3xl"></div>
+      <div class="mx-auto grid min-h-[680px] max-w-7xl items-center gap-12 px-5 py-16 lg:grid-cols-2 lg:px-8 lg:py-24">
+        <div class="relative z-10">
+          <span class="inline-flex items-center gap-2 rounded-full border border-brand/15 bg-brand/5 px-4 py-2 text-sm font-bold text-brand">
+            <span class="h-2 w-2 rounded-full bg-cyan"></span>
+            طراحی سایت، با استانداردهای واقعی
+          </span>
+          <h1 class="mt-7 text-4xl font-extrabold leading-[1.35] sm:text-5xl lg:text-6xl">
+            سایتی حرفه‌ای بسازید
+            <span class="block text-brand">که برای کسب‌وکار کار کند</span>
+          </h1>
+          <p class="mt-6 max-w-xl text-lg leading-9 text-slate-600">
+            سنادیتا وب‌سایت‌های سریع، واکنش‌گرا و امن می‌سازد؛ با تجربه کاربری ساده و هویت بصری متناسب با برند شما.
+          </p>
+          <div class="mt-9 flex flex-col gap-3 sm:flex-row">
+            <a href="#contact" class="rounded-xl bg-brand px-7 py-4 text-center text-sm font-bold text-white shadow-lg shadow-brand/20 transition hover:-translate-y-1 hover:bg-[#195697]">
+              شروع پروژه شما
+            </a>
+            <a href="#article" class="rounded-xl border border-slate-200 bg-white px-7 py-4 text-center text-sm font-bold text-ink transition hover:border-brand/30 hover:bg-sand">
+              مطالعه راهنمای طراحی
+            </a>
+          </div>
+          <div class="mt-10 grid grid-cols-3 gap-4 border-t border-slate-200 pt-7">
+            <div><strong class="block text-2xl font-extrabold text-brand">۹۰+</strong><span class="text-xs text-slate-500 sm:text-sm">امتیاز عملکرد</span></div>
+            <div><strong class="block text-2xl font-extrabold text-brand">۱۰۰٪</strong><span class="text-xs text-slate-500 sm:text-sm">واکنش‌گرا</span></div>
+            <div><strong class="block text-2xl font-extrabold text-brand">۲۴/۷</strong><span class="text-xs text-slate-500 sm:text-sm">پایش امنیتی</span></div>
+          </div>
+        </div>
+
+        <div class="relative mx-auto w-full max-w-xl">
+          <div class="absolute -left-5 top-16 h-24 w-24 rounded-full bg-cyan/20 blur-xl"></div>
+          <div class="relative rounded-[28px] border border-white/80 bg-white p-3 shadow-soft">
+            <div class="overflow-hidden rounded-[20px] border border-slate-100 bg-sand">
+              <div class="flex h-12 items-center gap-2 border-b border-slate-200 bg-white px-4">
+                <span class="h-2.5 w-2.5 rounded-full bg-red-300"></span>
+                <span class="h-2.5 w-2.5 rounded-full bg-amber-300"></span>
+                <span class="h-2.5 w-2.5 rounded-full bg-emerald-300"></span>
+                <span class="mr-3 h-7 flex-1 rounded-lg bg-slate-100"></span>
+              </div>
+              <div class="grid grid-cols-[1.25fr_.75fr] gap-4 p-5 sm:p-7">
+                <div class="space-y-4">
+                  <div class="h-5 w-24 rounded-md bg-brand/15"></div>
+                  <div class="h-8 w-11/12 rounded-lg bg-ink/90"></div>
+                  <div class="h-8 w-4/5 rounded-lg bg-ink/90"></div>
+                  <div class="h-3 w-full rounded bg-slate-200"></div>
+                  <div class="h-3 w-3/4 rounded bg-slate-200"></div>
+                  <div class="mt-6 h-11 w-28 rounded-xl bg-brand"></div>
+                </div>
+                <div class="relative min-h-[260px] overflow-hidden rounded-2xl bg-gradient-to-br from-brand to-cyan">
+                  <div class="absolute inset-7 rounded-full border-[18px] border-white/15"></div>
+                  <div class="absolute bottom-5 left-5 h-28 w-28 rounded-3xl bg-white/90 rotate-12"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="absolute -bottom-6 right-7 flex items-center gap-3 rounded-2xl border border-slate-100 bg-white px-4 py-3 shadow-soft">
+            <span class="grid h-10 w-10 place-items-center rounded-xl bg-emerald-50 text-emerald-600">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12 4 4L19 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <div><strong class="block text-sm">آماده برای عرضه</strong><span class="text-xs text-slate-500">بررسی نهایی تمام شد</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="services" class="py-20 lg:py-28">
+      <div class="mx-auto max-w-7xl px-5 lg:px-8">
+        <div class="mx-auto max-w-2xl text-center">
+          <p class="text-sm font-bold text-brand">خدمات ما</p>
+          <h2 class="mt-3 text-3xl font-extrabold sm:text-4xl">همه‌چیز برای یک حضور آنلاین مؤثر</h2>
+          <p class="mt-5 leading-8 text-slate-600">از ایده تا پشتیبانی، هر مرحله با یک فرآیند شفاف و قابل اندازه‌گیری انجام می‌شود.</p>
+        </div>
+        <div class="mt-12 grid gap-5 md:grid-cols-3">
+          <article class="rounded-3xl border border-slate-100 bg-white p-7 shadow-soft transition hover:-translate-y-1">
+            <div class="grid h-12 w-12 place-items-center rounded-2xl bg-brand/10 text-brand">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5h16v14H4zM4 9h16M8 9v10" stroke="currentColor" stroke-width="1.8"/></svg>
+            </div>
+            <h3 class="mt-6 text-xl font-bold">طراحی سایت شرکتی</h3>
+            <p class="mt-3 leading-8 text-slate-600">معرفی برند و خدمات با ساختار روشن، طراحی اختصاصی و تجربه کاربری حرفه‌ای.</p>
+          </article>
+          <article class="rounded-3xl border border-slate-100 bg-white p-7 shadow-soft transition hover:-translate-y-1">
+            <div class="grid h-12 w-12 place-items-center rounded-2xl bg-cyan/10 text-[#168D80]">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 4h10v16H7zM10 17h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </div>
+            <h3 class="mt-6 text-xl font-bold">طراحی واکنش‌گرا</h3>
+            <p class="mt-3 leading-8 text-slate-600">نمایش مناسب در موبایل، تبلت و دسکتاپ با ناوبری ساده و خوانایی بهینه.</p>
+          </article>
+          <article class="rounded-3xl border border-slate-100 bg-white p-7 shadow-soft transition hover:-translate-y-1">
+            <div class="grid h-12 w-12 place-items-center rounded-2xl bg-amber-100 text-amber-700">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 5 6v5c0 4.8 2.9 8.4 7 10 4.1-1.6 7-5.2 7-10V6l-7-3Z" stroke="currentColor" stroke-width="1.8"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </div>
+            <h3 class="mt-6 text-xl font-bold">بهینه‌سازی و امنیت</h3>
+            <p class="mt-3 leading-8 text-slate-600">سرعت بیشتر، بهبود سئو، پشتیبان‌گیری و رعایت اصول امنیت در تمام مراحل اجرا.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="process" class="bg-sand py-20 lg:py-28">
+      <div class="mx-auto max-w-7xl px-5 lg:px-8">
+        <div class="grid gap-12 lg:grid-cols-[.9fr_1.1fr] lg:items-center">
+          <div>
+            <p class="text-sm font-bold text-brand">فرآیند کار</p>
+            <h2 class="mt-3 text-3xl font-extrabold sm:text-4xl">از شناخت تا عرضه، مرحله‌به‌مرحله</h2>
+            <p class="mt-5 leading-8 text-slate-600">هر پروژه با شناخت مسئله شروع می‌شود؛ نه با انتخاب قالب آماده. سپس طراحی، توسعه و سنجش کیفیت به شکلی منظم انجام می‌گیرند.</p>
+            <div class="mt-8 space-y-5">
+              <div class="flex gap-4"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand text-sm font-bold text-white">۱</span><div><h3 class="font-bold">تحلیل برند و مخاطب</h3><p class="mt-1 text-sm leading-7 text-slate-500">تعیین اهداف، مشتریان، خدمات و مسیرهای تبدیل.</p></div></div>
+              <div class="flex gap-4"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand text-sm font-bold text-white">۲</span><div><h3 class="font-bold">طراحی تجربه و رابط</h3><p class="mt-1 text-sm leading-7 text-slate-500">ساخت وایرفریم و رابط بصری سازگار با هویت برند.</p></div></div>
+              <div class="flex gap-4"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand text-sm font-bold text-white">۳</span><div><h3 class="font-bold">توسعه، آزمون و انتشار</h3><p class="mt-1 text-sm leading-7 text-slate-500">پیاده‌سازی، بررسی سرعت و امنیت، سپس راه‌اندازی.</p></div></div>
+            </div>
+          </div>
+          <div class="rounded-[32px] bg-ink p-5 text-white shadow-soft sm:p-8">
+            <div class="flex items-center justify-between border-b border-white/10 pb-5">
+              <div><p class="text-xs text-white/60">وضعیت پروژه</p><h3 class="mt-1 font-bold">طراحی رابط کاربری</h3></div>
+              <span class="rounded-full bg-cyan/15 px-3 py-1 text-xs text-cyan">در حال انجام</span>
+            </div>
+            <div class="mt-6 grid grid-cols-4 gap-2">
+              <div class="h-2 rounded-full bg-cyan"></div><div class="h-2 rounded-full bg-cyan"></div><div class="h-2 rounded-full bg-cyan"></div><div class="h-2 rounded-full bg-white/10"></div>
+            </div>
+            <div class="mt-8 grid grid-cols-2 gap-4">
+              <div class="rounded-2xl border border-white/10 p-4"><p class="text-xs text-white/50">پیشرفت کلی</p><strong class="mt-2 block text-3xl">۷۸٪</strong></div>
+              <div class="rounded-2xl border border-white/10 p-4"><p class="text-xs text-white/50">موارد باقی‌مانده</p><strong class="mt-2 block text-3xl">۳</strong></div>
+            </div>
+            <div class="mt-5 rounded-2xl bg-white p-5 text-ink">
+              <div class="h-3 w-20 rounded bg-brand/20"></div>
+              <div class="mt-4 h-5 w-3/4 rounded bg-ink/90"></div>
+              <div class="mt-3 h-3 w-full rounded bg-slate-200"></div>
+              <div class="mt-2 h-3 w-5/6 rounded bg-slate-200"></div>
+              <div class="mt-5 flex gap-2"><div class="h-9 w-24 rounded-lg bg-brand"></div><div class="h-9 w-24 rounded-lg border border-slate-200"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="benefits" class="py-20 lg:py-28">
+      <div class="mx-auto max-w-7xl px-5 lg:px-8">
+        <div class="grid gap-6 lg:grid-cols-3">
+          <div class="lg:col-span-1"><p class="text-sm font-bold text-brand">مزایای همکاری</p><h2 class="mt-3 text-3xl font-extrabold">یک سایت بهتر، نتیجه بهتر</h2></div>
+          <div class="grid gap-5 sm:grid-cols-2 lg:col-span-2">
+            <article class="rounded-2xl border border-slate-100 p-6"><strong class="text-4xl font-extrabold text-brand">۴۰٪</strong><h3 class="mt-4 font-bold">بارگذاری سریع‌تر</h3><p class="mt-2 text-sm leading-7 text-slate-500">عکسی فشرده و کدی بهینه، تجربه بهتر و نرخ خروج کمتر ایجاد می‌کند.</p></article>
+            <article class="rounded-2xl border border-slate-100 p-6"><strong class="text-4xl font-extrabold text-cyan">۲ برابر</strong><h3 class="mt-4 font-bold">وضوح بیشتر</h3><p class="mt-2 text-sm leading-7 text-slate-500">پیام‌های روشن و ساختار ساده، تصمیم‌گیری کاربر را آسان‌تر می‌کند.</p></article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="article" class="border-y border-slate-100 bg-sand py-20 lg:py-28">
+      <article class="mx-auto max-w-3xl px-5 lg:px-8">
+        <p class="text-sm font-bold text-brand">راهنمای طراحی وب‌سایت</p>
+        <h2 class="mt-3 text-3xl font-extrabold sm:text-4xl">اصول طراحی سایت‌های سنادیتا</h2>
+        <p class="mt-6 text-lg leading-9 text-slate-600">طراحی یک وب‌سایت حرفه‌ای فراتر از ظاهر زیبا است. هدف اصلی، ایجاد تجربه‌ای سریع، ساده و قابل اعتماد است که با برند، خدمات و نیازهای کاربران هم‌خوانی دارد.</p>
+        <div class="mt-10 space-y-8">
+          <section><h3 class="text-xl font-bold">شناخت برند و مخاطب</h3><p class="mt-3 leading-8 text-slate-600">پیش از طراحی، هویت بصری سنادیتا شامل رنگ‌ها، لوگو، لحن ارتباطی و ویژگی‌های برند مشخص می‌شود. مخاطب هدف، نیازهای او و مسیر دریافت خدمات نیز باید تحلیل شود.</p></section>
+          <section><h3 class="text-xl font-bold">ساختار و محتوای روشن</h3><p class="mt-3 leading-8 text-slate-600">صفحات اصلی، خدمات، نمونه کارها، مقاله‌ها و تماس باید در ساختاری منطقی قرار گیرند. متن‌ها کوتاه، دقیق و قابل فهم باشند و دکمه‌های فراخوان مانند «درخواست مشاوره» روشن عمل کنند.</p></section>
+          <section><h3 class="text-xl font-bold">نمایش در تمام دستگاه‌ها</h3><p class="mt-3 leading-8 text-slate-600">سایت باید در موبایل، تبلت و رایانه یکسان و سریع عمل کند. عناصر قابل لمس، فاصله مناسب، فونت خوانا و سازگاری با صفحه‌های کوچک ضروری هستند.</p></section>
+          <section><h3 class="text-xl font-bold">سرعت، سئو و امنیت</h3><p class="mt-3 leading-8 text-slate-600">تصاویر فشرده، اسکریپت‌های بهینه و فونت‌های محدود سرعت را افزایش می‌دهند. عنوان‌ها، توضیحات متا، متن جایگزین تصاویر و URL خوانا به بهبود سئو کمک می‌کنند. گواهی امنیتی، پشتیبان‌گیری و به‌روزرسانی نیز بخش پایدار پروژه هستند.</p></section>
+        </div>
+      </article>
+    </section>
+
+    <section id="contact" class="py-20 lg:py-28">
+      <div class="mx-auto max-w-5xl px-5 lg:px-8">
+        <div class="overflow-hidden rounded-[32px] bg-ink shadow-soft">
+          <div class="grid lg:grid-cols-[.9fr_1.1fr]">
+            <div class="p-8 text-white sm:p-12">
+              <p class="text-sm font-bold text-cyan">همکاری با سنادیتا</p>
+              <h2 class="mt-3 text-3xl font-extrabold">پروژه شما را شروع کنیم؟</h2>
+              <p class="mt-5 leading-8 text-white/70">اطلاعات خود را وارد کنید تا برای بررسی و مشاوره اولیه با شما تماس گرفته شود.</p>
+              <div class="mt-8 space-y-4 text-sm text-white/80">
+                <p class="flex items-center gap-3"><span class="h-2 w-2 rounded-full bg-cyan"></span>مشاوره اولیه رایگان</p>
+                <p class="flex items-center gap-3"><span class="h-2 w-2 rounded-full bg-cyan"></span>برآورد شفاف زمان و هزینه</p>
+                <p class="flex items-center gap-3"><span class="h-2 w-2 rounded-full bg-cyan"></span>پشتیبانی پس از عرضه</p>
+              </div>
+            </div>
+            <form id="contactForm" class="bg-white p-8 sm:p-12" novalidate>
+              <div class="grid gap-5 sm:grid-cols-2">
+                <label class="text-sm font-bold">نام و نام خانوادگی
+                  <input name="name" required minlength="2" class="mt-2 h-12 w-full rounded-xl border border-slate-200 px-4 text-sm outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/10" placeholder="نام شما">
+                </label>
+                <label class="text-sm font-bold">شماره تماس
+                  <input name="phone" required pattern="09[0-9]{9}" inputmode="numeric" class="mt-2 h-12 w-full rounded-xl border border-slate-200 px-4 text-sm outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/10" placeholder="09xxxxxxxxx">
+                </label>
+              </div>
+              <label class="mt-5 block text-sm font-bold">نوع پروژه
+                <select name="project" required class="mt-2 h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/10">
+                  <option value="">انتخاب کنید</option>
+                  <option>سایت شرکتی</option>
+                  <option>فروشگاه اینترنتی</option>
+                  <option>طراحی رابط کاربری</option>
+                  <option>بهینه‌سازی سایت موجود</option>
+                </select>
+              </label>
+              <label class="mt-5 block text-sm font-bold">توضیحات کوتاه
+                <textarea name="message" rows="4" class="mt-2 w-full resize-none rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/10" placeholder="هدف پروژه، زمان‌بندی و نیازهای اصلی را بنویسید"></textarea>
+              </label>
+              <button type="submit" class="mt-6 w-full rounded-xl bg-brand px-6 py-4 text-sm font-bold text-white transition hover:bg-[#195697]">ارسال درخواست</button>
+              <p id="formMessage" class="mt-4 hidden rounded-xl px-4 py-3 text-sm" role="status"></p>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-100 py-8">
+    <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-5 text-sm text-slate-500 sm:flex-row lg:px-8">
+      <p>© ۱۴۰۳ سنادیتا؛ همه حقوق محفوظ است.</p>
+      <div class="flex gap-5"><a class="hover:text-brand" href="#top">بازگشت به بالا</a><a class="hover:text-brand" href="#article">راهنما</a></div>
+    </div>
+  </footer>
+
+  <script>
+    const menuButton = document.getElementById("menuButton");
+    const mainMenu = document.getElementById("mainMenu");
+
+    menuButton.addEventListener("click", () => {
+      const isOpen = mainMenu.classList.toggle("menu-open");
+      menuButton.setAttribute("aria-expanded", String(isOpen));
+    });
+
+    mainMenu.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => {
+        mainMenu.classList.remove("menu-open");
+        menuButton.setAttribute("aria-expanded", "false");
+      });
+    });
+
+    const header = document.getElementById("header");
+    window.addEventListener("scroll", () => {
+      header.classList.toggle("border-slate-100", window.scrollY > 20);
+      header.classList.toggle("shadow-sm", window.scrollY > 20);
+    }, { passive: true });
+
+    const form = document.getElementById("contactForm");
+    const formMessage = document.getElementById("formMessage");
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        formMessage.textContent = "لطفاً نام و شماره تماس معتبر را وارد کنید.";
+        formMessage.className = "mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700";
+        return;
+      }
+
+      const name = new FormData(form).get("name").trim();
+      form.reset();
+      formMessage.textContent = `${name} عزیز، درخواست شما با موفقیت ثبت شد.`;
+      formMessage.className = "mt-4 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-700";
+    });
+  </script>
+</body>
+</html>
