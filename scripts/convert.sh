@@ -751,6 +751,21 @@ clean_tool_output() {
   # The converter writes into this directory after cleaning it. Following a
   # symlink here could overwrite an unrelated directory's existing agent files.
   [[ ! -L "$dir" ]] || { error "refusing symlinked output directory: $dir"; return 1; }
+  if [[ "$OUT_DIR" != "$REPO_ROOT/integrations" ]]; then
+    if [[ -d "$dir" && ! -f "$dir/.agency-generated" ]]; then
+      if [[ -n "$(find "$dir" -mindepth 1 -maxdepth 1 -print -quit)" ]]; then
+        warn "skipping cleanup of '$dir': directory is not empty and lacks .agency-generated marker (preserving existing files)"
+        return 0
+      fi
+    fi
+    if [[ -d "$dir" ]]; then
+      find "$dir" -mindepth 1 -maxdepth 1 ! -name 'README.md' ! -name '.agency-generated' -exec rm -rf {} +
+    else
+      mkdir -p "$dir"
+    fi
+    : > "$dir/.agency-generated"
+    return 0
+  fi
   [[ -d "$dir" ]] || return 0
   find "$dir" -mindepth 1 -maxdepth 1 ! -name 'README.md' -exec rm -rf {} +
 }
