@@ -10,12 +10,13 @@
 # check fails the build when:
 #   1. runbooks.json is not valid JSON, or an entry has empty required metadata
 #      or no deployable agent roster
-#   2. any roster `agents[]` slug does not match an agent .md filename stem
+#   2. any roster `agents[]` slug does not resolve to a name-derived agent id
 #   3. any `doc` path does not exist
 #   4. a runbook `slug` is duplicated
 #
-# Slugs are the agent .md filename stem (the corpus id), e.g.
-# engineering/engineering-frontend-developer.md -> "engineering-frontend-developer".
+# Slugs are derived from the `name:` frontmatter the renderers use, e.g.
+# engineering/engineering-frontend-developer.md with name "Frontend Developer"
+# -> "frontend-developer". Filename stems are accepted by install.sh only.
 # Uses python3 (already required by check-agent-originality.sh) for JSON; no jq,
 # so it runs the same on macOS and CI. Mirrors scripts/check-divisions.sh.
 #
@@ -30,7 +31,7 @@ command -v python3 >/dev/null 2>&1 || {
 }
 
 python3 - <<'PYEOF'
-import json, os, subprocess, sys
+import json, os, re, subprocess, sys
 
 JSON = "strategy/runbooks.json"
 errors = []
@@ -43,10 +44,23 @@ try:
 except json.JSONDecodeError as e:
     print(f"ERROR {JSON} is not valid JSON: {e}"); sys.exit(1)
 
-# Real slugs = filename stems of tracked agent .md files under division dirs.
+# Real slugs = what scripts/lib.sh's slugify() produces from `name:` frontmatter.
 NON_DIVISION = {"integrations", "examples", "strategy", "scripts", ".github"}
+
+def slugify(value):
+    value = re.sub(r"[^a-z0-9]", "-", value.lower())
+    return re.sub(r"-+", "-", value).strip("-")
+
+def unquote(value):
+    value = value.strip()
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+        return value[1:-1]
+    return value
+
 tracked = subprocess.check_output(["git", "ls-files", "*/*.md"]).decode().splitlines()
-real = {os.path.basename(p)[:-3] for p in tracked if p.split("/")[0] not in NON_DIVISION}
+paths = [p for p in tracked if p.split("/")[0] not in NON_DIVISION]
+names = subprocess.check_output(["git", "grep", "-h", "^name:", "--", *paths]).decode().splitlines()
+real = {slugify(unquote(line[6:])) for line in names}
 
 runbooks = data.get("runbooks")
 if not isinstance(runbooks, list) or not runbooks:
@@ -86,7 +100,7 @@ for index, rb in enumerate(runbooks, 1):
             total_refs += 1
             if not isinstance(slug, str) or slug not in real:
                 errors.append(f"runbook '{rid}' / group '{g.get('group','?')}': "
-                              f"slug '{slug}' does not match any agent .md filename stem")
+                              f"slug '{slug}' does not resolve to a name-derived agent id")
 
 if errors:
     print(f"FAILED: {len(errors)} runbook consistency error(s). "
@@ -96,5 +110,5 @@ if errors:
     sys.exit(1)
 
 print(f"PASSED: {len(runbooks)} runbooks, {total_refs} agent slug references — "
-      f"all resolve to real agent files.")
+      f"all resolve to agent ids derived from name frontmatter.")
 PYEOF
