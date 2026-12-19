@@ -21,6 +21,7 @@ supported agentic coding tools.
 - **Osaurus** -- `SKILL.md` skills generated in `osaurus/`
 - **[Hermes](hermes/README.md)** -- lazy-router plugin generated in `hermes/`
 - **[DeepSeek Harness](#deepseek-harness)** — `SKILL.md` skills in `dsh/`, installed to `~/.dsh/skills/`
+- **[Qoder](#qoder)** — `SKILL.md` skills in `qoder/`, installed to `~/.qoder/skills/`
 
 ## Quick Install
 
@@ -281,3 +282,18 @@ project-scoped skills, run the installer from your project root with
 ```
 
 See [dsh/README.md](dsh/README.md) for details.
+
+---
+
+## Qoder
+
+Each agent becomes a Qoder skill — a `SKILL.md` prefixed with `agency-` —
+installed to `~/.qoder/skills/`. For project-scoped skills, run the installer
+from your project root with `QODER_SKILLS_DIR=.qoder/skills`.
+
+```bash
+./scripts/convert.sh --tool qoder
+./scripts/install.sh --tool qoder
+```
+
+See [qoder/README.md](qoder/README.md) for details.

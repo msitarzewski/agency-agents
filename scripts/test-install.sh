@@ -275,6 +275,18 @@ assert_eq 0 "$RUN_STATUS" "DSH_SKILLS_DIR install exits 0"
   && pass "DSH_SKILLS_DIR leaves DSH_HOME unused" \
   || fail "DSH_SKILLS_DIR leaves DSH_HOME unused"
 
+home="$(sandbox qoder-skills-dir)"
+qoder_skills="$home/project/.qoder/skills"
+RUN_OUT="$(HOME="$home" QODER_SKILLS_DIR="$qoder_skills" "$INSTALL" \
+  --no-interactive --no-convert --tool qoder --agent "$FIRST_ENG_SLUG" 2>&1)"; RUN_STATUS=$?
+assert_eq 0 "$RUN_STATUS" "QODER_SKILLS_DIR install exits 0"
+[[ -f "$qoder_skills/agency-$FIRST_ENG_SLUG/SKILL.md" ]] \
+  && pass "QODER_SKILLS_DIR installs skills into the project dir" \
+  || fail "QODER_SKILLS_DIR installs skills into the project dir"
+[[ ! -e "$home/.qoder/skills/agency-$FIRST_ENG_SLUG/SKILL.md" ]] \
+  && pass "QODER_SKILLS_DIR leaves the user default unused" \
+  || fail "QODER_SKILLS_DIR leaves the user default unused"
+
 # ---------------------------------------------------------------------------
 # 4. Paths with spaces (regression: word-splitting in the install loop)
 # ---------------------------------------------------------------------------
