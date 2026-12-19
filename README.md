@@ -66,7 +66,7 @@ Each agent file contains:
 
 Browse the agents below and copy/adapt the ones you need!
 
-### Option 4: Use with Other Tools (GitHub Copilot, Antigravity, Gemini CLI, OpenCode, OpenClaw, Cursor, Aider, Windsurf, Kimi Code, Codex, Osaurus, Hermes, Mistral Vibe, DeepSeek Harness)
+### Option 4: Use with Other Tools (GitHub Copilot, Antigravity, Gemini CLI, OpenCode, OpenClaw, Cursor, Aider, Windsurf, Kimi Code, Codex, Osaurus, Hermes, Mistral Vibe, DeepSeek Harness, Qoder)
 
 ```bash
 # Step 1 -- generate integration files for all supported tools
@@ -90,6 +90,7 @@ Browse the agents below and copy/adapt the ones you need!
 ./scripts/install.sh --tool hermes
 ./scripts/install.sh --tool vibe
 ./scripts/install.sh --tool dsh
+./scripts/install.sh --tool qoder
 ```
 
 **Install only the teams you need** (not everyone wants every division):
@@ -756,6 +757,7 @@ The Agency works natively with Claude Code, and ships conversion + install scrip
 - **Osaurus** -- `SKILL.md` skills -> `~/.osaurus/skills/`
 - **[Hermes](integrations/hermes/README.md)** -- lazy-router plugin -> `~/.hermes/plugins/`
 - **[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)** — `SKILL.md` skills → `~/.dsh/skills/` (user) or `.dsh/skills/` (project)
+- **[Qoder](https://qoder.com)** — `SKILL.md` skills → `~/.qoder/skills/` (user) or `.qoder/skills/` (project)
 
 ---
 
@@ -1092,6 +1094,29 @@ Activate in DeepSeek Harness — user- and model-invocable by default:
 ```
 
 See [integrations/dsh/README.md](integrations/dsh/README.md) for details.
+</details>
+
+<details>
+<summary><strong>Qoder</strong></summary>
+
+Each agent becomes a Qoder skill (`SKILL.md` with Agent-Skills frontmatter) in `~/.qoder/skills/agency-<slug>/`. Skills are discovered live — no restart needed.
+
+```bash
+./scripts/convert.sh --tool qoder
+./scripts/install.sh --tool qoder
+```
+
+Project-scoped install (run from your project root):
+```bash
+QODER_SKILLS_DIR=.qoder/skills ./scripts/install.sh --tool qoder
+```
+
+Activate in Qoder:
+```
+/agency-frontend-developer review this React component
+```
+
+See [integrations/qoder/README.md](integrations/qoder/README.md) for details.
 </details>
 
 ---
