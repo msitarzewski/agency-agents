@@ -1569,9 +1569,6 @@ install_tool() {
 # Entry point
 # ---------------------------------------------------------------------------
 main() {
-  SKIPPED_LOG="$(mktemp "${TMPDIR:-/tmp}/agency-install-skipped.XXXXXX")"
-  export SKIPPED_LOG
-  trap 'rm -f "$SKIPPED_LOG"' EXIT
   local tool="all"
   local interactive_mode="auto"
   local use_parallel=false
@@ -1798,4 +1795,20 @@ main() {
   fi
 }
 
-main "$@"
+# main runs in a subshell, and this shell owns the temp file. bash 3.2 (macOS's
+# /bin/bash), under set -e, runs an EXIT trap with $? = 0 after an expansion
+# error — an unset variable under set -u, or a missing value caught by ${2:?} —
+# and then exits 0, so with the trap in main's own shell `install.sh --tool`
+# printed its error and reported success. The subshell holds no cleanup trap
+# (the picker sets one only while it is on screen, and used to clear this one)
+# and exits 1 on those errors; this shell removes the file and exits with main's
+# real status. A signal sent to this shell's pid alone, not to its process
+# group as Ctrl-C does, leaves main running to the end.
+SKIPPED_LOG="$(mktemp "${TMPDIR:-/tmp}/agency-install-skipped.XXXXXX")"
+export SKIPPED_LOG
+trap 'rm -f "$SKIPPED_LOG"' EXIT
+set +e
+( set -e; main "$@" )
+main_status=$?
+set -e
+exit "$main_status"

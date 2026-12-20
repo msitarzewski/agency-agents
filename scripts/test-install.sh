@@ -411,6 +411,17 @@ run_install "$home" --tool definitely-not-a-tool
 [[ "$RUN_STATUS" -ne 0 ]] && pass "unknown --tool exits non-zero" \
   || fail "unknown --tool exits non-zero" "exited 0"
 
+# On bash 3.2 under set -e, an EXIT trap runs with $? = 0 after an expansion
+# error, so with the trap in main's own shell a flag missing its value printed
+# the error and exited 0. The temp file that trap removes must still be removed.
+home="$(sandbox missing-value)"
+mkdir -p "$home/tmp"
+RUN_OUT="$(HOME="$home" TMPDIR="$home/tmp" "$INSTALL" --no-interactive --tool 2>&1)"; RUN_STATUS=$?
+[[ "$RUN_STATUS" -ne 0 ]] && pass "--tool with no value exits non-zero" \
+  || fail "--tool with no value exits non-zero" "exited 0"
+assert_eq 0 "$(find "$home/tmp" -name 'agency-install-skipped.*' | wc -l | tr -d ' ')" \
+  "an installer that exits on an error removes its temp file"
+
 # ---------------------------------------------------------------------------
 # 6. --link and idempotency
 # ---------------------------------------------------------------------------
