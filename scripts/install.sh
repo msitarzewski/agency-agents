@@ -316,7 +316,7 @@ install_file() {
   local target="$2"
   # Directory destinations have a trailing slash. Do not follow a leaf
   # symlink to a directory when deciding which file belongs to the installer.
-  if [[ "$target" == */ ]] || { ! $USE_LINK && [[ -d "$target" ]]; }; then
+  if [[ "$target" == */ ]] || { ! $USE_LINK && [[ -d "$target" && ! -L "$target" ]]; }; then
     target="${target%/}/$(basename "$1")"
   fi
   if [[ -L "$target" ]]; then
@@ -339,6 +339,20 @@ install_file() {
   else
     cp "$1" "$2"
   fi
+}
+
+# skip_linked_dir <dir> — true, after reporting the skip, when one agent's
+# folder (a skill or a workspace) in the destination is a symlink. That folder
+# is not ours: writing into it changes files outside the destination (a user's
+# own skill, or another tool's copy). Callers create the folder with a plain
+# mkdir -p after this check, so a real error, such as a file in the way, still
+# fails the tool.
+skip_linked_dir() {
+  [[ -L "$1" ]] || return 1
+  local link_to; link_to="$(readlink "$1")"
+  warn "Skipped $1 — it is a symlink to $link_to; not writing into it."
+  [[ -n "${SKIPPED_LOG:-}" ]] && printf '%s -> %s\n' "$1" "$link_to" >> "$SKIPPED_LOG"
+  return 0
 }
 
 # resolve_dest <tool> <default> — --path > $ENV_VAR > default.
@@ -911,6 +925,7 @@ install_antigravity() {
   while IFS= read -r -d '' d; do
     local name; name="$(basename "$d")"
     slug_allowed "$name" || continue
+    skip_linked_dir "$dest/$name" && continue
     mkdir -p "$dest/$name"
     install_file "$d/SKILL.md" "$dest/$name/SKILL.md"
     incr count
@@ -928,6 +943,7 @@ install_osaurus() {
   while IFS= read -r -d '' d; do
     local name; name="$(basename "$d")"
     slug_allowed "$name" || continue
+    skip_linked_dir "$dest/$name" && continue
     mkdir -p "$dest/$name"
     install_file "$d/SKILL.md" "$dest/$name/SKILL.md"
     incr count
@@ -945,6 +961,7 @@ install_dsh() {
   while IFS= read -r -d '' d; do
     local name; name="$(basename "$d")"
     slug_allowed "$name" || continue
+    skip_linked_dir "$dest/$name" && continue
     mkdir -p "$dest/$name"
     install_file "$d/SKILL.md" "$dest/$name/SKILL.md"
     incr count
@@ -999,7 +1016,7 @@ install_opencode() {
 install_openclaw() {
   local src="$INTEGRATIONS/openclaw"
   local dest; dest="$(resolve_dest openclaw "${HOME}/.openclaw/agency-agents")"
-  local count=0
+  local count=0 skipped=0
   local existing_agents=""
   local failed_names=""   # a string, not an array: bash 3.2 + set -u rejects "${empty[@]}"
   [[ -d "$src" ]] || { err "integrations/openclaw missing. Run convert.sh first."; return 1; }
@@ -1020,6 +1037,8 @@ install_openclaw() {
     local name; name="$(basename "$d")"
     slug_allowed "$name" || continue
     [[ -f "$d/SOUL.md" && -f "$d/AGENTS.md" && -f "$d/IDENTITY.md" ]] || continue
+    # A skipped workspace is neither installed nor registered.
+    if skip_linked_dir "$dest/$name"; then (( skipped++ )) || true; continue; fi
     mkdir -p "$dest/$name"
     install_file "$d/SOUL.md" "$dest/$name/SOUL.md"
     install_file "$d/AGENTS.md" "$dest/$name/AGENTS.md"
@@ -1036,13 +1055,15 @@ install_openclaw() {
     fi
     (( count++ )) || true
   done < <(find "$src" -mindepth 1 -maxdepth 1 -type d -print0)
-  if (( count == 0 )); then
+  if (( count == 0 && skipped == 0 )) && [[ -z "$failed_names" ]]; then
     err "integrations/openclaw contains no generated workspaces. Run ./scripts/convert.sh --tool openclaw first."
     return 1
   fi
-  ok "OpenClaw: $count workspaces -> $dest"
-  if command -v openclaw >/dev/null 2>&1; then
-    warn "OpenClaw: run 'openclaw gateway restart' to activate new agents"
+  if (( count > 0 )); then
+    ok "OpenClaw: $count workspaces -> $dest"
+    if command -v openclaw >/dev/null 2>&1; then
+      warn "OpenClaw: run 'openclaw gateway restart' to activate new agents"
+    fi
   fi
   if [[ -n "$failed_names" ]]; then
     err "OpenClaw: not registered: $failed_names. Their workspaces are copied; re-run to retry registration."
@@ -1168,6 +1189,7 @@ install_kimi() {
   while IFS= read -r -d '' d; do
     local name; name="$(basename "$d")"
     slug_allowed "$name" || continue
+    skip_linked_dir "$dest/$name" && continue
     mkdir -p "$dest/$name"
     install_file "$d/agent.yaml" "$dest/$name/agent.yaml"
     install_file "$d/system.md" "$dest/$name/system.md"

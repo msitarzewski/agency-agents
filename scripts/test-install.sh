@@ -457,6 +457,56 @@ assert_eq true "$([[ -L "$dest/$(basename "$FIRST_ENG_FILE")" ]] && echo true ||
 assert_eq true "$([[ -f "$dest/$(basename "$SECOND_ENG_FILE")" && ! -L "$dest/$(basename "$SECOND_ENG_FILE")" ]] && echo true || echo false)" "the rest of the selection still installs"
 assert_eq true "$(grep -q 'Not installed: 1 file' <<<"$RUN_OUT" && echo true || echo false)" "the summary reports the skipped file"
 
+# An agent's folder that is a symlink belongs to someone else (a user's own
+# skill, another tool's copy): writing SKILL.md through it changed files outside
+# the destination. DSH stands in for the skill-folder tools (Antigravity,
+# Osaurus, DSH and Kimi share skip_linked_dir); OpenClaw counts and registers
+# its workspaces, so it gets its own case.
+home="$(sandbox symlink-skill-folder)"
+dest="$home/skills"
+mkdir -p "$dest" "$home/elsewhere"
+printf 'KEEP THIS FILE\n' > "$home/elsewhere/SKILL.md"
+ln -s "$home/elsewhere" "$dest/agency-$FIRST_ENG_SLUG"
+run_install "$home" --tool dsh --agent "$FIRST_ENG_SLUG,$SECOND_ENG_SLUG" --path "$dest"
+assert_eq 0 "$RUN_STATUS" "a symlinked skill folder is skipped, not fatal"
+assert_eq 'KEEP THIS FILE' "$(cat "$home/elsewhere/SKILL.md")" "nothing is written through a symlinked skill folder"
+assert_eq true "$([[ -f "$dest/agency-$SECOND_ENG_SLUG/SKILL.md" ]] && echo true || echo false)" "the other skill still installs"
+assert_eq true "$(grep -q 'Not installed: 1 file' <<<"$RUN_OUT" && echo true || echo false)" "the summary reports the skipped skill folder"
+
+# PATH without a real openclaw binary: the case is about files, not registration.
+home="$(sandbox symlink-workspace)"
+dest="$home/workspaces"
+mkdir -p "$dest" "$home/elsewhere"
+ln -s "$home/elsewhere" "$dest/$FIRST_ENG_SLUG"
+RUN_OUT="$(HOME="$home" PATH="/usr/bin:/bin:/usr/sbin:/sbin" "$INSTALL" --no-interactive \
+  --tool openclaw --agent "$FIRST_ENG_SLUG" --path "$dest" 2>&1)"; RUN_STATUS=$?
+assert_eq 0 "$RUN_STATUS" "a symlinked OpenClaw workspace is skipped, not fatal"
+assert_eq 0 "$(find "$home/elsewhere" -type f | wc -l | tr -d ' ')" "nothing is written through a symlinked workspace"
+assert_eq 0 "$(grep -c 'no generated workspaces' <<<"$RUN_OUT")" "a skipped workspace is not reported as missing output"
+
+# A file where an agent's folder belongs is an error, not a skip: the tool
+# fails and says so, and the tools after it still install.
+home="$(sandbox file-in-folder-place)"
+dest="$home/skills"
+mkdir -p "$dest"
+printf 'NOT A FOLDER\n' > "$dest/agency-$FIRST_ENG_SLUG"
+run_install "$home" --tool dsh,claude-code --agent "$FIRST_ENG_SLUG" --path "$dest"
+[[ "$RUN_STATUS" -ne 0 ]] && pass "a file in place of a skill folder fails the install" \
+  || fail "a file in place of a skill folder fails the install" "exited 0"
+assert_eq 'NOT A FOLDER' "$(cat "$dest/agency-$FIRST_ENG_SLUG")" "the file in the way is left alone"
+assert_eq 1 "$(count_md "$dest")" "a tool after the failed one still installs"
+
+# A leaf SKILL.md that is a symlink to a directory must not take the copy
+# into that directory.
+home="$(sandbox symlink-leaf-to-dir)"
+dest="$home/skills"
+mkdir -p "$dest/agency-$FIRST_ENG_SLUG" "$home/elsewhere"
+ln -s "$home/elsewhere" "$dest/agency-$FIRST_ENG_SLUG/SKILL.md"
+run_install "$home" --tool dsh --agent "$FIRST_ENG_SLUG" --path "$dest"
+assert_eq 0 "$RUN_STATUS" "a SKILL.md linked to a directory is skipped, not fatal"
+assert_eq 0 "$(find "$home/elsewhere" -type f | wc -l | tr -d ' ')" "nothing is copied into a directory a SKILL.md links to"
+assert_eq true "$(grep -q 'Not installed: 1 file' <<<"$RUN_OUT" && echo true || echo false)" "the summary reports the skipped SKILL.md"
+
 # Switching from --link to a copy replaces our own links, and never writes
 # through them into the clone's source files.
 home="$(sandbox link-then-copy)"

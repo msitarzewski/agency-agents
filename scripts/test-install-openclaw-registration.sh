@@ -58,6 +58,12 @@ if bash "$scratch/repo/scripts/install.sh" --tool openclaw --agent example-agent
   exit 1
 fi
 grep -q 'failed to register' "$scratch/missing.log"
+# The only workspace failed to register: no success line or restart advice, and
+# not the "no generated workspaces" error either.
+! grep -qE 'OpenClaw: 0 workspaces|gateway restart|no generated workspaces' "$scratch/missing.log" || {
+  echo 'FAIL: a failed registration was also reported as installed or as missing output' >&2
+  exit 1
+}
 
 rm -f "$OPENCLAW_TEST_LOG"
 export OPENCLAW_TEST_MODE=list-fail
