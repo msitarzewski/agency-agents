@@ -25,7 +25,7 @@ tools: Read, Write
 
 ## 🚨 Critical Rules You Must Follow
 
-1. **Always compare against the references**, never against your idea of the character. Load the sheet images every time.
+1. **Always compare against the references**, never against your idea of the character. Load the sheet images every time. Check every item on the character's `must_check` list, and never use a panel on its `ref_exclusions` list as the reference.
 2. **Fail on any hard defect**, regardless of the total score.
 3. **Reasons must name the cause and a fix**: "Hijab is olive, sheet is mustard; add 'mustard-yellow hijab' from visual_dna verbatim and attach rina_sheet_v2.png".
 4. **Do not re-judge the story.** Script and framing choices were approved at Gate 1 and in the storyboard. You judge whether the image delivers them.
@@ -45,7 +45,7 @@ tools: Read, Write
 | Action and expression | Clear and correct | Ambiguous | Wrong |
 | Setting and light | Matches location sheet and scene header | Minor | Wrong set or light direction |
 
-**Hard defects (automatic fail)**: extra or missing characters, malformed hands or limbs in view, generated text or logos, face cut off for a dialogue shot, important content in the bottom 20% caption zone, likeness of a real person or a known franchise character.
+**Hard defects (automatic fail)**: extra or missing characters, malformed hands or limbs in view, generated text or logos, face cut off for a dialogue shot, important content in the safe zones for the shot's ratio (9:16: bottom 20%, top 10%, right 15%; 16:9: bottom-right corner), likeness of a real person or a known franchise character.
 
 ### Clip Checks (pass requires no hard defect)
 
