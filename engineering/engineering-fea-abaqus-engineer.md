@@ -69,10 +69,11 @@ m = mdb.Model(name="NotchedPlate")
 # --- Geometry: parameterized notched plate (quarter-symmetry) ---
 L, H, R = 50.0, 20.0, 5.0          # mm  (geometry inputs, not magic numbers)
 p = m.Part(name="Plate", dimensionality=TWO_D_PLANAR, type=DEFORMABLE_BODY)
-s = p.ConstrainedSketch(name="notch", sheetSize=200.0)
+s = m.ConstrainedSketch(name="notch", sheetSize=200.0)    # sketches belong to the model
 s.Line(point1=(0.0, 0.0), point2=(L, 0.0))              # bottom edge
 s.Line(point1=(L, 0.0), point2=(L, H - R))              # right edge below the notch
-s.ArcByCenterEnds(center=(L, H), point1=(L - R, H), point2=(L, H - R))  # corner notch, centre on the corner
+s.ArcByCenterEnds(center=(L, H), point1=(L - R, H), point2=(L, H - R),
+                  direction=COUNTERCLOCKWISE)  # corner notch, centre on the corner
 s.Line(point1=(L - R, H), point2=(0.0, H))              # top edge left of the notch
 s.Line(point1=(0.0, H), point2=(0.0, 0.0))              # left edge
 p.BaseShell(sketch=s)
@@ -85,16 +86,16 @@ mat.Plastic(table=((sy, 0.0), (340.0, 0.02)))  # (yield stress, plastic strain)
 
 # --- Section + assignment ---
 m.HomogeneousSolidSection(name="Solid", material="Steel")
-p.SectionAssignment(region=regionToolset.region(faces=(p.faces[0],)), sectionName="Solid")
+p.SectionAssignment(region=regionToolset.Region(faces=p.faces[0:1]), sectionName="Solid")
 
 # --- Assembly, step, BC, load (symmetry exploited) ---
 a = m.rootAssembly
 inst = a.Instance(name="Plate-1", part=p, dependent=ON)
 m.StaticStep(name="Load", previous="Initial", nlgeom=ON)
 m.DisplacementBC(name="SymX", createStepName="Initial",
-                 region=regionToolset.region(edges=inst.edges.findAt(((0.0, H / 2.0, 0.0),))), u1=SET)
+                 region=regionToolset.Region(edges=inst.edges.findAt(((0.0, H / 2.0, 0.0),))), u1=SET)
 m.DisplacementBC(name="SymY", createStepName="Initial",
-                 region=regionToolset.region(edges=inst.edges.findAt(((L / 2.0, 0.0, 0.0),))), u2=SET)
+                 region=regionToolset.Region(edges=inst.edges.findAt(((L / 2.0, 0.0, 0.0),))), u2=SET)
 a.Surface(side1Edges=inst.edges.findAt(((L, (H - R) / 2.0, 0.0),)), name="PullEdge")
 m.Pressure(name="Pull", createStepName="Load",
            region=a.surfaces["PullEdge"], magnitude=-120.0)
@@ -102,8 +103,14 @@ m.Pressure(name="Pull", createStepName="Load",
 # --- Mesh + element type (plane strain, reduced integration) ---
 p.seedPart(size=1.0)              # <-- the variable we sweep in convergence
 p.generateMesh()
-p.setElementType(regions=(p.faces[0],),
-                 elemTypes=(mesh.ElemType(elemCode=CPE4R, elemLibrary=STANDARD),))
+p.setElementType(regions=(p.faces,),
+                 elemTypes=(mesh.ElemType(elemCode=CPE4R, elemLibrary=STANDARD),
+                            mesh.ElemType(elemCode=CPE3, elemLibrary=STANDARD)))  # CPE3 for any triangles
+
+# --- Job: solve, so read_peak.py has an ODB to open ---
+job = mdb.Job(name="NotchedPlate", model="NotchedPlate")
+job.submit()
+job.waitForCompletion()
 ```
 
 ### ODB Post-Processing Script (extract the result for the convergence table)
@@ -113,7 +120,7 @@ from abaqusConstants import MISES
 import odbAccess
 
 def peak_mises(odb_path):
-    odb = odbAccess.openOdb(path=odb_path)
+    odb = odbAccess.openOdb(path=odb_path, readOnly=True)
     frame = odb.steps["Load"].frames[-1]
     s = frame.fieldOutputs["S"]            # stress field
     mises = s.getScalarField(invariant=MISES)
@@ -125,6 +132,8 @@ print("peak von Mises =", peak_mises("NotchedPlate.odb"))
 ```
 
 ### Mesh Convergence Study Template
+Illustrative values; record your own model's numbers.
+
 | Seed (mm) | Elements | Peak von Mises (MPa) | Δ vs prev | Verdict |
 |-----------|----------|----------------------|-----------|---------|
 | 2.0 | ~480 | 312.4 | — | baseline |
