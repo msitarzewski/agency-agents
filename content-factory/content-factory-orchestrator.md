@@ -81,6 +81,8 @@ create table shots (
   characters text[],
   location text,
   framing text,
+  framing_16x9 text,             -- empty unless series_bible.visual_rules lists 16:9
+  reframe text,                  -- crop_from_wide | separate_render | vertical_only
   action text,
   speaker text,
   dialogue text,
