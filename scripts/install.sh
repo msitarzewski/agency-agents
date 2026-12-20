@@ -610,7 +610,7 @@ TEAM_SEL=()      # 1/0 per ALL_DIVISIONS
 division_emoji() {
   if ! supports_unicode; then printf '*'; return; fi
   case "$1" in
-    academic) printf '📚';; design) printf '🎨';; engineering) printf '💻';;
+    academic) printf '📚';; content-factory) printf '🎞️';; design) printf '🎨';; engineering) printf '💻';;
     finance) printf '💵';; game-development) printf '🎮';; gis) printf '🌍';; marketing) printf '📢';;
     paid-media) printf '💰';; product) printf '📊';; project-management) printf '🎬';;
     research) printf '🔍';; sales) printf '💼';; security) printf '🔒';; spatial-computing) printf '🥽';;
