@@ -560,6 +560,7 @@ Finding, evaluating, and synthesizing existing evidence rather than generating n
 | Agent | Specialty | When to Use |
 |-------|-----------|-------------|
 | 🔍 [Research Synthesist](research/research-synthesist.md) | Literature review, source evaluation, citation tracing, evidence synthesis | Turning a scattered pile of sources into a structured, honestly-weighted map of what the evidence supports |
+| 📊 [Compensation Benchmark Analyst](research/research-compensation-analyst.md) | Salary benchmarking, purchasing power adjustment, skill premiums, source provenance | Building apples-to-apples global pay bands with zero fabricated market figures |
 
 ---
 
