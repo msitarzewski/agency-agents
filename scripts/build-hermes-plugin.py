@@ -73,7 +73,9 @@ def parse_agent(path: Path, repo_root: Path) -> dict[str, str] | None:
         "color": fields.get("color", "").strip(),
         "emoji": fields.get("emoji", "").strip(),
         "vibe": fields.get("vibe", "").strip(),
-        "source_path": str(rel),
+        # as_posix: on Windows str() gives backslashes, which changed the
+        # generated plugin and broke the same-hashes-everywhere manifest.
+        "source_path": rel.as_posix(),
         "body": body,
     }
 
