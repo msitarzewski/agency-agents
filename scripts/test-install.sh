@@ -275,6 +275,50 @@ assert_eq 0 "$RUN_STATUS" "DSH_SKILLS_DIR install exits 0"
   && pass "DSH_SKILLS_DIR leaves DSH_HOME unused" \
   || fail "DSH_SKILLS_DIR leaves DSH_HOME unused"
 
+# MINIMAX_DATA_DIR is MiniMax Code's official data root. Skills land in
+# $MINIMAX_DATA_DIR/skills. --path remains the project-scope override.
+home="$(sandbox mcode-default)"
+RUN_OUT="$(HOME="$home" "$INSTALL" --no-interactive \
+  --tool mcode --agent "$FIRST_ENG_SLUG" 2>&1)"; RUN_STATUS=$?
+assert_eq 0 "$RUN_STATUS" "mcode default install exits 0"
+[[ -f "$home/.minimax/skills/agency-$FIRST_ENG_SLUG/SKILL.md" ]] \
+  && pass "mcode default install lands in ~/.minimax/skills" \
+  || fail "mcode default install lands in ~/.minimax/skills"
+
+home="$(sandbox mcode-data-dir)"
+mcode_data="$home/custom-minimax"
+RUN_OUT="$(HOME="$home" MINIMAX_DATA_DIR="$mcode_data" "$INSTALL" --no-interactive \
+  --no-convert --tool mcode --agent "$FIRST_ENG_SLUG" 2>&1)"; RUN_STATUS=$?
+assert_eq 0 "$RUN_STATUS" "MINIMAX_DATA_DIR install exits 0"
+[[ -f "$mcode_data/skills/agency-$FIRST_ENG_SLUG/SKILL.md" ]] \
+  && pass "MINIMAX_DATA_DIR installs skills into \$MINIMAX_DATA_DIR/skills" \
+  || fail "MINIMAX_DATA_DIR installs skills into \$MINIMAX_DATA_DIR/skills"
+
+home="$(sandbox mcode-detect)"
+mcode_data="$home/custom-minimax"
+mkdir -p "$mcode_data"
+RUN_OUT="$(HOME="$home" MINIMAX_DATA_DIR="$mcode_data" "$INSTALL" --no-interactive --dry-run 2>&1)"; RUN_STATUS=$?
+assert_eq 0 "$RUN_STATUS" "custom MINIMAX_DATA_DIR detection exits 0"
+tools_line="$(printf '%s\n' "$RUN_OUT" | awk '/^  Tools:/ { print; exit }')"
+case " $tools_line " in
+  *" mcode "*) pass "custom MINIMAX_DATA_DIR is detected without an mcode binary" ;;
+  *) fail "custom MINIMAX_DATA_DIR is detected without an mcode binary" ;;
+esac
+
+home="$(sandbox mcode-path)"
+mcode_data="$home/custom-minimax"
+mcode_skills="$home/project/.minimax/skills"
+RUN_OUT="$(HOME="$home" MINIMAX_DATA_DIR="$mcode_data" "$INSTALL" \
+  --no-interactive --no-convert --tool mcode --agent "$FIRST_ENG_SLUG" \
+  --path "$mcode_skills" 2>&1)"; RUN_STATUS=$?
+assert_eq 0 "$RUN_STATUS" "mcode --path install exits 0"
+[[ -f "$mcode_skills/agency-$FIRST_ENG_SLUG/SKILL.md" ]] \
+  && pass "mcode --path overrides MINIMAX_DATA_DIR" \
+  || fail "mcode --path overrides MINIMAX_DATA_DIR"
+[[ ! -e "$mcode_data/skills/agency-$FIRST_ENG_SLUG/SKILL.md" ]] \
+  && pass "mcode --path leaves MINIMAX_DATA_DIR unused" \
+  || fail "mcode --path leaves MINIMAX_DATA_DIR unused"
+
 # ---------------------------------------------------------------------------
 # 4. Paths with spaces (regression: word-splitting in the install loop)
 # ---------------------------------------------------------------------------
