@@ -6,11 +6,12 @@ division, and the path to its full instructions.
 ## Why an index and not the agents
 
 Aider keeps a conventions file in context for the whole session — that is the
-point of the file. The 279 agent bodies together are about 3.8 million
-characters, roughly a million tokens, so a conventions file holding all of them
-does not fit in any model and costs a fortune in the attempt.
+point of the file. The agent bodies together are about 4 million characters,
+roughly a million tokens, so a conventions file holding all of them would fill
+most models' context windows on its own and leave little room for your code
+and the conversation.
 
-The index is about 97,000 characters (~24k tokens). Load it read-only so aider
+The index is about 100,000 characters (~25k tokens). Load it read-only so aider
 marks it cacheable, and pull in a single agent's full instructions when you
 actually need them.
 
