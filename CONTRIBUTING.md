@@ -222,6 +222,9 @@ those services are essential to the agent's function. When they do:
 3. **Don't duplicate vendor docs** — reference them, don't reproduce them.
    The agent file should read like an agent, not a getting-started guide
 4. **Prefer services with free tiers** so contributors can test the agent
+5. **Disclose any connection** — if you own, maintain, work for, or are paid
+   by a service your agent names, even an optional one, say so in the PR
+   description. The connection alone doesn't count against your PR
 
 The test: *is this agent for the user, or for the vendor?* An agent that
 solves the user's problem using a service belongs here. A service's
