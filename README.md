@@ -564,6 +564,26 @@ Finding, evaluating, and synthesizing existing evidence rather than generating n
 
 ---
 
+### 🎞️ Content Factory Division
+
+An end-to-end AI production line for episodic cartoon mini-drama (60 to 90 second vertical episodes in Bahasa Indonesia), from audience insight to scheduled post, with three human approval gates. See the [cartoon mini-drama workflow](examples/workflow-cartoon-mini-drama.md).
+
+| Agent | Specialty | When to Use |
+|-------|-----------|-------------|
+| 🎛️ [Content Factory Orchestrator](content-factory/content-factory-orchestrator.md) | Episode state machine, dispatch, human gates, budget and retry control | Running the whole pipeline so no video is rendered before approval and nothing goes over budget |
+| 📈 [Trend & Insight Analyst](content-factory/content-factory-trend-insight-analyst.md) | Episode briefs, retention and comment analysis, series lessons | Deciding what the next episode is about and learning from the last one |
+| ✍️ [Drama Scriptwriter](content-factory/content-factory-drama-scriptwriter.md) | Cold-open micro-drama scripts, lip-sync-friendly Indonesian dialogue, cliffhangers | Turning a brief into a 60 to 90 second script |
+| 🎞️ [Storyboard Artist](content-factory/content-factory-storyboard-artist.md) | Shot tables of 3 to 5 second shots, framing, continuity, AI-safe shot planning | Breaking an approved script into shots generators can execute |
+| 🎨 [Character Art Director](content-factory/content-factory-character-art-director.md) | Character and location sheets, visual DNA, reference-guided keyframes | Keeping characters on model across shots and episodes |
+| 🔍 [Visual QC Inspector](content-factory/content-factory-visual-qc-inspector.md) | Keyframe and clip scoring rubric, actionable rejection reasons, drift patterns | Catching drift and defects before they cost a video render |
+| 🎬 [AI Animator](content-factory/content-factory-ai-animator.md) | Image-to-video motion prompts, model selection, first-and-last-frame shots | Turning approved keyframes into clean 3 to 5 second clips |
+| 🎙️ [Voice Director](content-factory/content-factory-voice-director.md) | Voice casting, emotion-directed dialogue, lip-sync, music and SFX cues | Giving every character a fixed, believable Indonesian voice |
+| ✂️ [Episode Editor](content-factory/content-factory-episode-editor.md) | Scripted FFmpeg assembly, safe-zone subtitles, loudness, exports | Building the final cut and the Gate 3 review package |
+| 📣 [Series Publisher](content-factory/content-factory-series-publisher.md) | Titles, captions, covers, hashtags, scheduling, AI disclosure, series navigation | Packaging and scheduling each episode so viewers can binge the series |
+| 🧃 [Content Creator](content-factory/content-factory-content-creator.md) | Companion posts between episodes: teasers, recaps, character POVs, polls, memes, in-character replies | Keeping the audience engaged on days without a new episode and feeding signals into the next brief |
+
+---
+
 ## 🎯 Real-World Use Cases
 
 ### Scenario 1: Building a Startup MVP
