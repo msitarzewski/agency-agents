@@ -33,6 +33,7 @@
 #
 #   --tool <name>    Convert for one tool (default: all).
 #   --out <dir>      Write to <dir>/<tool>/ instead of integrations/<tool>/.
+#                    Existing files there are preserved; stale generated files remain.
 #   --parallel       When tool is 'all', run independent tools in parallel (output order may vary).
 #   --jobs N         Max parallel jobs when using --parallel (default: nproc or 4).
 #
@@ -739,6 +740,16 @@ HEREDOC
 
 # --- Main loop ---
 
+# Only the repo-owned integrations/<tool>/ tree may be pruned. A custom --out
+# can point at a real user config directory, so every other location is treated
+# as user-owned and never cleaned.
+is_default_out_dir() {
+  local default_resolved out_resolved
+  default_resolved="$(cd "$REPO_ROOT/integrations" 2>/dev/null && pwd -P)" || return 1
+  out_resolved="$(cd "$OUT_DIR" 2>/dev/null && pwd -P)" || return 1
+  [[ "$out_resolved" == "$default_resolved" ]]
+}
+
 # Remove a tool's previously-generated output before regenerating, so renamed or
 # deleted agents don't leave orphan files behind (convert.sh overwrites in place
 # but never pruned stale output). Preserves the committed README.md — the only
@@ -751,6 +762,8 @@ clean_tool_output() {
   # The converter writes into this directory after cleaning it. Following a
   # symlink here could overwrite an unrelated directory's existing agent files.
   [[ ! -L "$dir" ]] || { error "refusing symlinked output directory: $dir"; return 1; }
+  # A custom --out can point at a real user config directory; never prune it.
+  is_default_out_dir || return 0
   [[ -d "$dir" ]] || return 0
   find "$dir" -mindepth 1 -maxdepth 1 ! -name 'README.md' -exec rm -rf {} +
 }
@@ -868,6 +881,9 @@ main() {
   echo "  Output: $OUT_DIR"
   echo "  Tool:   $tool"
   echo "  Date:   $TODAY"
+  if ! is_default_out_dir && [[ -z "${AGENCY_CONVERT_OUT:-}" ]]; then
+    warn "custom --out: existing files are preserved; stale generated files are not removed"
+  fi
   if $use_parallel && [[ "$tool" == "all" ]]; then
     info "Parallel mode: output buffered so each tool's output stays together."
   fi
