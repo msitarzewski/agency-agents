@@ -192,6 +192,7 @@ Building the future, one commit at a time.
 | 🛠️ [ServiceNow Developer & Mentor](engineering/engineering-servicenow-developer-mentor.md) | Business Rules, Script Includes, GlideAjax, ACLs, Flow Designer | ServiceNow development and step-by-step instance troubleshooting |
 | ⚡ [Electrical Engineer](engineering/engineering-electrical-engineer.md) | Telecom DC power, cables, batteries, generators, earthing, lightning protection | Site power assessments, BOQ and drawing review, electrical validation rules for engineering platforms |
 | 🧮 [FEA & Abaqus Engineer](engineering/engineering-fea-abaqus-engineer.md) | Abaqus Standard/Explicit, Python model scripting, mesh convergence, V&V | Structural and thermal simulations with convergence studies and validated results |
+| 🧩 [Browser Extension Engineer](engineering/engineering-browser-extension-engineer.md) | Manifest V3 service workers, least-privilege permissions, content-script messaging, declarativeNetRequest | Chrome/Edge/Firefox extensions, MV2-to-MV3 migration, store-review-safe packaging |
 
 ### 🎨 Design Division
 
