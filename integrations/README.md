@@ -21,6 +21,7 @@ supported agentic coding tools.
 - **Osaurus** -- `SKILL.md` skills generated in `osaurus/`
 - **[Hermes](hermes/README.md)** -- lazy-router plugin generated in `hermes/`
 - **[DeepSeek Harness](#deepseek-harness)** — `SKILL.md` skills in `dsh/`, installed to `~/.dsh/skills/`
+- **[Pi](#pi)** — `SKILL.md` skills in `pi/`, installed to `~/.agents/skills/`
 
 ## Quick Install
 
@@ -281,3 +282,18 @@ project-scoped skills, run the installer from your project root with
 ```
 
 See [dsh/README.md](dsh/README.md) for details.
+
+---
+
+## Pi
+
+Each agent becomes a Pi skill — a `SKILL.md` prefixed with `agency-` —
+installed to `~/.agents/skills/`. For project-scoped skills, run the installer
+from your project root with `PI_SKILLS_DIR=.agents/skills`.
+
+```bash
+./scripts/convert.sh --tool pi
+./scripts/install.sh --tool pi
+```
+
+See [pi/README.md](pi/README.md) for details.
