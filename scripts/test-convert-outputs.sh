@@ -64,14 +64,13 @@ for a in "$@"; do
   esac
 done
 
-command -v python3 >/dev/null 2>&1 || { echo "ERROR: python3 is required." >&2; exit 2; }
-python3 -c 'import yaml, tomllib' 2>/dev/null \
-  || { echo "ERROR: python3 needs PyYAML and tomllib (3.11+)." >&2; exit 2; }
 
 # get_field (quote-aware) and agent_slug — the same helpers convert.sh uses,
 # so the "expected" side is derived exactly the way the generator derives it.
 # shellcheck source=lib.sh
 source "$SCRIPT_DIR/lib.sh"
+PY="$(pick_python)" \
+  || { echo "ERROR: need a python3 with PyYAML and tomllib (3.11+); set PYTHON=/path/to/python3 to choose one." >&2; exit 2; }
 
 TMP="$(mktemp -d "${TMPDIR:-/tmp}/agency-convert-outputs.XXXXXX")"
 trap 'rm -rf "$TMP"' EXIT
@@ -108,7 +107,7 @@ fi
 
 # --- check: invariants + manifest (python does the parsing) -------------------
 REPO_ROOT="$REPO_ROOT" OUT="$OUT" SOURCES="$SOURCES" N="$N" MANIFEST="$MANIFEST" \
-UPDATE="$UPDATE" DIFF="$DIFF" DRIFT="$DRIFT" TOOLS="$TOOLS" python3 - <<'PY'
+UPDATE="$UPDATE" DIFF="$DIFF" DRIFT="$DRIFT" TOOLS="$TOOLS" "$PY" - <<'PY'
 import os, re, sys, glob, json, hashlib, yaml, tomllib
 
 R, OUT, N = os.environ["REPO_ROOT"], os.environ["OUT"], int(os.environ["N"])
