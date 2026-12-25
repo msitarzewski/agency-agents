@@ -818,6 +818,8 @@ The installer scans your system for installed tools, shows a checkbox UI, and le
 ./scripts/install.sh --no-interactive --tool all
 ```
 
+**Installing again** — Files that changed since the installer wrote them are kept and reported, not overwritten. If a file differs and the installer has no record of it (for example, from an older install), it saves a copy in `~/.local/state/agency-agents/backups/`, updates the file, and prints how to restore yours. A restored file is kept from then on. To switch one kept file to the current Agency version, move yours away and run the installer again. To switch all of a tool's files, for example after updating them with the desktop app, delete `~/.local/state/agency-agents/records/<tool>` and run it again: they are backed up first. Hermes is the exception: its plugin folder is replaced whole. Avoid saving these files while an install is running: an edit saved at the exact moment a file is replaced can still be lost. If two installs of the same tool overlap, one may fail; run it again.
+
 **Faster runs (parallel)** — On multi-core machines, use `--parallel` so each tool is processed in parallel. Output order across tools is non-deterministic. Works with both interactive and non-interactive install: e.g. `./scripts/install.sh --interactive --parallel` (pick tools, then install in parallel) or `./scripts/install.sh --no-interactive --parallel`. Job count defaults to `nproc` (Linux), `sysctl -n hw.ncpu` (macOS), or 4; override with `--jobs N`.
 
 ```bash
