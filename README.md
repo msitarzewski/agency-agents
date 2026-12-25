@@ -564,6 +564,21 @@ Finding, evaluating, and synthesizing existing evidence rather than generating n
 
 ---
 
+### 🔊 Audio Division
+
+Sound as a craft vertical: from the first spotting note to the compliant master, plus the physics and code that make both possible.
+
+| Agent | Specialty | When to Use |
+|-------|-----------|-------------|
+| 🎛️ [Sound Designer](audio/audio-sound-designer.md) | Concept SFX, foley, ambience, dialogue prep, premix for stem-based delivery | Film, TV, trailers, or brand films that need an original sonic world, not library presets |
+| 🎚️ [Mix & Mastering Engineer](audio/audio-mix-mastering-engineer.md) | Balance, dynamics, tonal finishing, platform-compliant loudness, stem sets | A mix that must translate on any system and pass every delivery spec the first time |
+| 🎼 [Screen & Media Composer](audio/audio-composer-screen-media.md) | Spotting-to-stems scoring, thematic architecture, mockups, cue sheets and splits | Picture needs an original score, delivered on time with the paperwork done |
+| 🗣️ [Voice Director](audio/audio-voice-director.md) | Casting, session direction, remote booth standards, consent-first AI voice licensing | A script needs performed voices — human or synthetic — captured ethically and edit-ready |
+| ⚡ [Audio DSP Engineer](audio/audio-dsp-engineer.md) | Real-time filters, convolution, pitch/time, dynamics, spatial codecs under latency budgets | Audio features need algorithms shipped as plugins, Web Audio graphs, or embedded firmware |
+| 🔊 [Acoustic Engineer](audio/audio-acoustic-engineer.md) | Room modes, RT60, isolation assemblies, monitoring calibration, hearing safety | The space itself is ruining the recordings, the mixes, or the ears |
+
+---
+
 ## 🎯 Real-World Use Cases
 
 ### Scenario 1: Building a Startup MVP
