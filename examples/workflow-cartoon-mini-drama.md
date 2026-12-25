@@ -1,6 +1,6 @@
 # Workflow: AI Cartoon Mini-Drama Factory
 
-How the ten Content Factory agents run an episodic cartoon micro-drama (60 to 90 second vertical episodes in Bahasa Indonesia) from brief to published post, with a human approving at three points.
+How the eleven Content Factory agents run an episodic cartoon micro-drama (60 to 90 second vertical episodes in Bahasa Indonesia) from brief to published post, with a human approving at three points.
 
 ## The Line
 
@@ -41,6 +41,10 @@ The **Content Factory Orchestrator** runs the line: it advances each episode's s
 | 10 | **Gate 3** | Approve or give timestamped notes |
 | 11 | Series Publisher | Package and schedule |
 | 12 | Trend & Insight Analyst (48 to 72 hours later) | Review and lessons in the bible |
+
+## Between Episodes
+
+The **Content Creator** runs beside the line, not inside the episode state machine. Each week it turns aired episodes and approved keyframes into companion drafts (teasers, recap carousels, character posts, polls, memes, behind-the-scenes), gets a quick yes on the weekly calendar from the human, and hands the drafts over for posting. Poll results, repeated questions and quoted lines go back to the Trend & Insight Analyst as a weekly signal report. It never invents canon or renders new character art itself: new visuals go through the Character Art Director and the Visual QC Inspector.
 
 ## Activation Prompts (Claude Code)
 
