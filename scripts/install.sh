@@ -459,6 +459,12 @@ copy_file() {
   mv -f -- "$pending" "$record" || { err "$INSTALL_TOOL: could not finish the install record for $target; run again."; return 1; }
 }
 
+# is_shortcut <file> — true for a Windows shortcut. With winsymlinks:lnk, Git
+# Bash keeps a link as one, and a moved link then looks like a plain file.
+is_shortcut() {
+  [[ "$(od -An -v -tx1 -N20 < "$1" | tr -d ' \n')" == 4c0000000114020000000000c000000000000046 ]]
+}
+
 # replace_file <src> <target> <dir> <full path> <record> — put our version in
 # place. The old file is moved aside and checked before it is deleted, and the
 # new one never replaces a file that appeared meanwhile, so a save or another
@@ -466,7 +472,8 @@ copy_file() {
 replace_file() {
   local src="$1" target="$2" full="$4" known="$5"
   local staged="${3%/}/.${2##*/}.agency-new.$$" aside="${3%/}/.${2##*/}.agency-old.$$" moved=false ours=true
-  local left
+  local left link="" relink=""
+  [[ -L "$target" ]] && link="$(readlink "$target")"
   for left in "${3%/}/.${2##*/}.agency-old."*; do
     [[ -e "$left" || -L "$left" ]] || continue
     [[ "${left##*.agency-old.}" =~ ^[0-9]+$ ]] || continue   # not a name we use
@@ -496,6 +503,8 @@ replace_file() {
     moved=true
     if [[ -L "$aside" ]]; then
       [[ "$(readlink "$aside")" == "$REPO_ROOT/"* ]] || ours=false
+    elif [[ "$link" == "$REPO_ROOT/"* ]] && is_shortcut "$aside"; then
+      relink="$link"            # still our link; moving it back would not restore it
     else
       same_file "$aside" "$known" || ours=false
     fi
@@ -508,7 +517,15 @@ replace_file() {
   rm -f -- "$staged"
   if $moved; then
     if [[ ! -e "$target" && ! -L "$target" ]]; then
-      mv -n -- "$aside" "$target" || true
+      if [[ -n "$relink" ]]; then
+        if ! ln -s "$relink" "$target" || [[ ! -L "$target" || "$(readlink "$target")" != "$relink" ]]; then
+          err "$INSTALL_TOOL: could not restore the link at $target. Leave $aside in place. Check the destination and retry the copy install."
+          return 1
+        fi
+        rm -f -- "$aside" || { err "$INSTALL_TOOL: restored the link but could not remove $aside."; return 1; }
+      else
+        mv -n -- "$aside" "$target" || true
+      fi
       if [[ -e "$aside" || -L "$aside" ]]; then
         err "$INSTALL_TOOL: could not put $target back. Your file is safe in $aside; move it back yourself."
         return 1

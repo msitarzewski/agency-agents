@@ -189,6 +189,44 @@ shimmed --tool dsh
 check "a failed swap puts a link back"       test "$(find "$skills" -name SKILL.md -type l | wc -l)" -eq 2
 check "and fails the tool"                   test "$status" -ne 0
 
+echo "links kept as Windows shortcuts"
+# Git Bash with winsymlinks:lnk: once moved, a link is a plain shortcut file.
+shortcut='from="${@: -2:1}"
+if [[ "$last" == *agency-old* && -L "$from" ]]; then
+  printf "L\\0\\0\\0\\001\\024\\002\\0\\0\\0\\0\\0\\300\\0\\0\\0\\0\\0\\0\\106 shortcut" > "$last"; rm -f "$from"; exit 0
+fi'
+fresh; release v1; install --tool dsh --link; release v2
+shim mv "$shortcut"
+shimmed --tool dsh
+check "ours becomes a copy"                  has "$skills/agency-one/SKILL.md" 'one v2'
+check "and the tool succeeds"                test "$status" -eq 0
+check "nothing is left behind"               clean
+fresh; release v1; install --tool dsh --link
+shim mv "$shortcut
+case \"\$*\" in *agency-new*) exit 1 ;; esac"
+shimmed --tool dsh
+check "a failed swap makes the link again"   test "$(find "$skills" -name SKILL.md -type l | wc -l)" -eq 2
+check "and fails the tool"                   test "$status" -ne 0
+check "without leaving a part of it"         clean
+# Keep the failing mv above. Git Bash can copy instead of creating a link.
+for mode in failure copy; do
+  fresh; install --tool dsh --link
+  [[ -L "$skills/agency-one/SKILL.md" ]] || { echo '  SKIP shortcut rollback requires symlinks'; break; }
+  action='exit 1'
+  [[ "$mode" == copy ]] && action='exec cp "$2" "$3"'
+  printf '#!/bin/bash\n%s\n' "$action" > "$scratch/bin/ln"
+  chmod +x "$scratch/bin/ln"
+  shimmed --tool dsh
+  aside="$(find "$skills" -name '*.agency-old.*')"
+  check "ln $mode stops the install"          test "$status" -ne 0
+  check "ln $mode preserves the shortcut"     test -s "$aside"
+  check "ln $mode gives safe retry advice"    says "Leave $aside in place. Check the destination and retry the copy install."
+done
+fresh; release v1; install --tool dsh --link; release v2
+shim mv 'case "$last" in *agency-one/*agency-old*) rm -f "${@: -2:1}"; printf "late save\n" > "${@: -2:1}" ;; esac'
+shimmed --tool dsh
+check "a file saved over the link is kept"   has "$skills/agency-one/SKILL.md" 'late save'
+
 echo "a save while the installer runs"
 late='printf "late save\n" > "$HOME/.dsh/skills/agency-one/SKILL.md"'
 fresh; release v1; mkdir -p "$skills"
@@ -284,6 +322,7 @@ fresh; install --tool dsh --link
 check "--link still links"                   test -L "$skills/agency-one/SKILL.md"
 install --tool dsh
 check "a link of ours becomes a copy"        test -f "$skills/agency-one/SKILL.md" -a ! -L "$skills/agency-one/SKILL.md"
+check "with our text"                        has "$skills/agency-one/SKILL.md" 'one v1'
 check "without writing through the link"     has "$repo/integrations/dsh/agency-one/SKILL.md" 'one v1'
 printf 'elsewhere\n' > "$scratch/elsewhere"
 rm -f "$skills/agency-one/SKILL.md"; ln -s "$scratch/elsewhere" "$skills/agency-one/SKILL.md"
