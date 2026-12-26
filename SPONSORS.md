@@ -25,7 +25,7 @@ Listed for one year. None listed yet.
 | Tier | Where you're listed |
 |---|---|
 | Company Sponsor ($250 a month) | Small logo and link in this repo's README, plus the README of one other project Michael maintains |
-| Sustainer ($50 a month) | Name and link in the README of one project Michael maintains, and your name here |
+| Sustainer ($50 a month) | Name and link in the README of one project Michael maintains, other than The Agency, and your name here |
 | Backer ($15 a month) | Your name here |
 | Company thank-you ($500 one time) | Company name and link here for one year from the day it's added |
 
