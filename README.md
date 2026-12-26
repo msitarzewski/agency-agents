@@ -66,7 +66,7 @@ Each agent file contains:
 
 Browse the agents below and copy/adapt the ones you need!
 
-### Option 4: Use with Other Tools (GitHub Copilot, Antigravity, Gemini CLI, OpenCode, OpenClaw, Cursor, Aider, Windsurf, Kimi Code, Codex, Osaurus, Hermes, Mistral Vibe, DeepSeek Harness)
+### Option 4: Use with Other Tools (GitHub Copilot, Antigravity, Gemini CLI, OpenCode, OpenClaw, Cursor, Aider, Windsurf, Kimi Code, Codex, Osaurus, Hermes, Mistral Vibe, DeepSeek Harness, Trae)
 
 ```bash
 # Step 1 -- generate integration files for all supported tools
@@ -90,6 +90,7 @@ Browse the agents below and copy/adapt the ones you need!
 ./scripts/install.sh --tool hermes
 ./scripts/install.sh --tool vibe
 ./scripts/install.sh --tool dsh
+./scripts/install.sh --tool trae
 ```
 
 **Install only the teams you need** (not everyone wants every division):
@@ -757,6 +758,7 @@ The Agency works natively with Claude Code, and ships conversion + install scrip
 - **Osaurus** -- `SKILL.md` skills -> `~/.osaurus/skills/`
 - **[Hermes](integrations/hermes/README.md)** -- lazy-router plugin -> `~/.hermes/plugins/`
 - **[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)** — `SKILL.md` skills → `~/.dsh/skills/` (user) or `.dsh/skills/` (project)
+- **[Trae](https://www.trae.ai)** — `SKILL.md` skills → `~/.trae/skills/` (user) or `.trae/skills/` (project)
 
 ---
 
@@ -1095,6 +1097,24 @@ Activate in DeepSeek Harness — user- and model-invocable by default:
 ```
 
 See [integrations/dsh/README.md](integrations/dsh/README.md) for details.
+</details>
+
+<details>
+<summary><strong>Trae</strong></summary>
+
+Each agent becomes a Trae skill (`SKILL.md` with Agent-Skills frontmatter) in `~/.trae/skills/agency-<slug>/` (Trae CN: `~/.trae-cn/skills/`).
+
+```bash
+./scripts/convert.sh --tool trae
+./scripts/install.sh --tool trae
+```
+
+Project-scoped install (run from your project root):
+```bash
+TRAE_SKILLS_DIR=.trae/skills ./scripts/install.sh --tool trae
+```
+
+See [integrations/trae/README.md](integrations/trae/README.md) for details.
 </details>
 
 ---
