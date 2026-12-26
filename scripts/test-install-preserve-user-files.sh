@@ -72,7 +72,8 @@ release v3; install --tool dsh
 check "an edited copy is kept"               has "$skills/agency-one/SKILL.md" 'my edit'
 check "the kept file is reported"            says "Kept $skills/agency-one/SKILL.md"
 check "with the reason"                      says 'it changed after this script installed it'
-check "the summary lists the kept file"      says 'Not installed: 1 file(s)'
+check "the summary lists the kept file"      says 'Not installed: 1 file(s), for the reasons shown:'
+check "without telling anyone to delete it"  says 'move what is there now somewhere safe'
 check "the other files still update"         has "$skills/agency-two/SKILL.md" 'two v3'
 check "keeping a file is not a failure"      test "$status" -eq 0
 install --tool dsh
@@ -161,6 +162,16 @@ bash -c 'f="$1.pending.$$"; mkdir -p "${f%/*}"; echo personal > "$f"; echo "$f" 
 status=$?
 check "a file at our temporary name is safe" has "$(cat "$scratch/taken")" 'personal'
 check "and fails the tool"                   test "$status" -ne 0
+check "and is named in the error"            says "$(cat "$scratch/taken") is in the way"
+fresh; release v1; install --tool dsh; release v2
+bash -c 'f="$1/.SKILL.md.agency-new.$$"; echo personal > "$f"; echo "$f" > "$2"
+  exec bash "$3" --no-convert --no-interactive --tool dsh' _ \
+  "$skills/agency-one" "$scratch/taken" "$repo/scripts/install.sh" > "$scratch/out" 2>&1
+status=$?
+check "so is one beside the agent"           has "$(cat "$scratch/taken")" 'personal'
+check "which fails the tool"                 test "$status" -ne 0
+check "is named in the error"                says "$(cat "$scratch/taken") is in the way"
+check "and leaves the agent alone"           has "$skills/agency-one/SKILL.md" 'one v1'
 fresh; mkdir -p "$HOME/.local"; printf 'in the way\n' > "$HOME/.local/state"
 install --tool dsh
 check "no state folder fails the tool"       test "$status" -ne 0
@@ -242,6 +253,11 @@ check "kept before the old file moved"       has "$skills/agency-one/SKILL.md" '
 check "and reported"                         says 'changed while this script was running'
 check "the other file still updates"         has "$skills/agency-two/SKILL.md" 'two v2'
 check "nothing is left behind"               clean
+fresh; release v1; install --tool dsh; release v2; plant "$scratch/same" 'one v2'
+shim mv "case \"\$*\" in *agency-new*agency-one/SKILL.md) ln -s '$scratch/same' \"\$last\" ;; esac"
+shimmed --tool dsh
+check "a link that appears is not ours"      test -L "$skills/agency-one/SKILL.md"
+check "even with the same text"              says "Kept $skills/agency-one/SKILL.md"
 
 fresh; release v1; install --tool dsh; release v2
 shim mv "case \"\$*\" in *agency-old*agency-one/SKILL.md) exit 1 ;; *agency-one/*agency-old*) $late ;; esac"
@@ -258,15 +274,27 @@ echo "two installs at once"
 # The second install runs in full right after the first moved the old file.
 fresh; release v1; install --tool dsh; release v2
 plant "$skills/agency-two/.SKILL.md.agency-old.notes" 'my notes'
+plant "$skills/agency-two/.SKILL.md.agency-old.notes.agency-old.123" 'my notes'
 shim mv "case \"\$last\" in *agency-one/*agency-old*) '$(command -v mv)' \"\$@\" || exit 1
   PATH='$PATH' bash '$repo/scripts/install.sh' --no-convert --no-interactive --tool dsh > '$scratch/second' 2>&1; exit 0 ;; esac"
 shimmed --tool dsh
 check "the new version is in place"          test "$(cat "$skills"/agency-*/SKILL.md | grep -c v2)" -eq 2
-check "the second says one may be running"   grep -q 'still running or was stopped. Wait until all installs finish' "$scratch/second"
+check "the second says one may be running"   grep -q 'still running. Wait until all installs finish' "$scratch/second"
 check "the first says where the old file is" says 'The file that was there before is in'
 check "and it is there"                      has "$(find "$skills/agency-one" -name '*.agency-old.*')" 'one v1'
+check "the first succeeds"                   test "$status" -eq 0
+check "and does not list our own file"       test "$(grep -c 'Not installed\|Kept ' "$scratch/out")" -eq 0
 check "an unrelated name is not reported"    test "$(cat "$scratch/out" "$scratch/second" | grep -c 'agency-old.notes')" -eq 0
 check "or touched"                           has "$skills/agency-two/.SKILL.md.agency-old.notes" 'my notes'
+left="$(find "$skills/agency-one" -name '*.agency-old.*')"
+release v3; install --tool dsh
+check "the next upgrade still works"         has "$skills/agency-one/SKILL.md" 'one v3'
+check "and calls the old copy earlier"       says "found $left, set aside by an earlier install"
+fresh; release v1; install --tool dsh; release v2
+shim cmp 'case "$last" in */records/*agency-one/SKILL.md) printf "one v2\n" > "$HOME/.dsh/skills/agency-one/SKILL.md" ;; esac'
+shimmed --tool dsh
+check "an update between two checks is ours" test "$(grep -c 'Not installed\|Kept ' "$scratch/out")" -eq 0
+check "and stays in place"                   has "$skills/agency-one/SKILL.md" 'one v2'
 
 echo "files that cannot be replaced"
 fresh; release v1; mkdir -p "$skills/agency-one/SKILL.md"
