@@ -14,6 +14,12 @@
 >
 > **→ [Download the latest release](https://github.com/msitarzewski/agency-agents-app/releases/latest) · [agencyagents.app](https://agencyagents.app)**
 
+### Keep The Agency running
+
+The Agency is free and MIT licensed, maintained by [Michael Sitarzewski](https://github.com/msitarzewski) and a community of contributors. Sponsors help pay for reviews, testing, and the tools behind it. **The goal is 30 monthly sponsors.**
+
+**[Become a sponsor](https://github.com/sponsors/msitarzewski)** · **Using it at work?** [Put your company's logo here](SPONSORS.md).
+
 ---
 
 ## 🚀 What Is This?
