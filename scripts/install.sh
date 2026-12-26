@@ -28,6 +28,7 @@
 #   hermes       -- Copy lazy-router plugin to ~/.hermes/plugins/ and enable it
 #   vibe         -- Copy agents and prompts to ~/.vibe/agents/ and ~/.vibe/prompts/
 #   dsh          -- Copy skills to ~/.dsh/skills/ (user-wide) or .dsh/skills/ (project)
+#   trae         -- Copy skills to ~/.trae/skills/ (user-wide) or .trae/skills/ (project)
 #   all          -- Install for all detected tools (default)
 #
 # Selection (compose freely; empty = everything):
@@ -61,7 +62,7 @@
 # Env: CLAUDE_CONFIG_DIR, COPILOT_AGENT_DIR, CURSOR_RULES_DIR, GEMINI_AGENTS_DIR,
 #      OPENCODE_AGENTS_DIR, OPENCLAW_DIR, QWEN_AGENTS_DIR, ZCODE_AGENTS_DIR,
 #      CODEX_AGENTS_DIR, OSAURUS_SKILLS_DIR, HERMES_HOME, HERMES_PLUGIN_DIR,
-#      VIBE_HOME, DSH_HOME, DSH_SKILLS_DIR
+#      VIBE_HOME, DSH_HOME, DSH_SKILLS_DIR, TRAE_SKILLS_DIR
 #      override default install paths (checked before hardcoded defaults).
 #
 # --- USAGE-END ---  (sentinel for usage(); do not remove)
@@ -140,7 +141,7 @@ INTEGRATIONS="$REPO_ROOT/integrations"
 # shellcheck source=lib.sh
 . "$SCRIPT_DIR/lib.sh"
 
-ALL_TOOLS=(claude-code copilot antigravity gemini-cli opencode openclaw cursor aider windsurf qwen zcode kimi codex osaurus hermes vibe dsh)
+ALL_TOOLS=(claude-code copilot antigravity gemini-cli opencode openclaw cursor aider windsurf qwen zcode kimi codex osaurus hermes vibe dsh trae)
 
 # The division set is derived from divisions.json (the single source of truth)
 # so the installer can never drift from the catalog — a hardcoded copy silently
@@ -618,7 +619,7 @@ path_collision_group() {
   case "$1" in
     claude-code|copilot|gemini-cli|opencode|qwen|zcode)
                                      printf 'agent-md' ;;       # <slug>.md, or the source's name
-    antigravity|osaurus|dsh)         printf 'agency-skill' ;;   # agency-<slug>/SKILL.md
+    antigravity|osaurus|dsh|trae)    printf 'agency-skill' ;;   # agency-<slug>/SKILL.md
     *)                               printf '' ;;
   esac
 }
@@ -658,6 +659,7 @@ resolve_dest() {
     hermes)      var="HERMES_PLUGIN_DIR" ;;
     vibe)        var="VIBE_HOME" ;;
     dsh)         var="DSH_SKILLS_DIR" ;;
+    trae)        var="TRAE_SKILLS_DIR" ;;
   esac
   if [[ -n "$var" && -n "${!var:-}" ]]; then
     if [[ "$tool" == "claude-code" ]]; then
@@ -685,7 +687,7 @@ resolve_tool_path() {
     zcode) bin="zcode" ;;
     kimi) bin="kimi" ;; codex) bin="codex" ;; antigravity) bin="" ;;
     osaurus) bin="osaurus" ;; hermes) bin="hermes" ;; vibe) bin="vibe" ;;
-    dsh) bin="dsh" ;;
+    dsh) bin="dsh" ;; trae) bin="trae" ;;
   esac
   [[ -n "$bin" ]] && command -v "$bin" 2>/dev/null
 }
@@ -805,6 +807,7 @@ detect_osaurus()      { command -v osaurus >/dev/null 2>&1 || [[ -d "${HOME}/.os
 detect_hermes()       { command -v hermes >/dev/null 2>&1 || [[ -d "${HERMES_HOME:-${HOME}/.hermes}" ]]; }
 detect_vibe()         { command -v vibe >/dev/null 2>&1 || [[ -d "${VIBE_HOME:-${HOME}/.vibe}" ]]; }
 detect_dsh()          { command -v dsh >/dev/null 2>&1 || [[ -d "${DSH_HOME:-${HOME}/.dsh}" ]]; }
+detect_trae()         { command -v trae >/dev/null 2>&1 || [[ -d "${HOME}/.trae" || -d "${HOME}/.trae-cn" ]]; }
 
 is_detected() {
   case "$1" in
@@ -825,6 +828,7 @@ is_detected() {
     hermes)      detect_hermes      ;;
     vibe)        detect_vibe        ;;
     dsh)         detect_dsh         ;;
+    trae)        detect_trae        ;;
     *)           return 1 ;;
   esac
 }
@@ -849,6 +853,7 @@ tool_label() {
     hermes)      printf "%-14s  %s" "Hermes"       "(~/.hermes/plugins)"     ;;
     vibe)        printf "%-14s  %s" "Mistral Vibe" "(~/.vibe/agents)"        ;;
     dsh)         printf "%-14s  %s" "DeepSeek Harness" "(~/.dsh/skills)"     ;;
+    trae)        printf "%-14s  %s" "Trae"         "(~/.trae/skills)"        ;;
   esac
 }
 
@@ -972,7 +977,7 @@ tool_simple_name() {
     claude-code) echo "Claude Code";; copilot) echo "Copilot";; antigravity) echo "Antigravity";;
     gemini-cli) echo "Gemini CLI";; opencode) echo "OpenCode";; openclaw) echo "OpenClaw";;
     cursor) echo "Cursor";; aider) echo "Aider";; windsurf) echo "Windsurf";;
-    qwen) echo "Qwen Code";; zcode) echo "ZCode";; kimi) echo "Kimi Code";; codex) echo "Codex";; osaurus) echo "Osaurus";; dsh) echo "DeepSeek Harness";; *) echo "$1";;
+    qwen) echo "Qwen Code";; zcode) echo "ZCode";; kimi) echo "Kimi Code";; codex) echo "Codex";; osaurus) echo "Osaurus";; dsh) echo "DeepSeek Harness";; trae) echo "Trae";; *) echo "$1";;
   esac
 }
 
@@ -1216,6 +1221,36 @@ install_dsh() {
   if command -v dsh >/dev/null 2>&1; then
     warn "DeepSeek Harness: activate an agent with /agency-<slug> or by name in conversation."
   fi
+}
+
+# Trae (international) reads user skills from ~/.trae/skills and Trae CN from
+# ~/.trae-cn/skills; both read <project>/.trae/skills. Default to Trae CN's
+# directory only when it is the one present.
+trae_user_skills_dir() {
+  if [[ ! -d "${HOME}/.trae" && -d "${HOME}/.trae-cn" ]]; then
+    printf '%s' "${HOME}/.trae-cn/skills"
+  else
+    printf '%s' "${HOME}/.trae/skills"
+  fi
+}
+
+install_trae() {
+  local src="$INTEGRATIONS/trae"
+  local dest; dest="$(resolve_dest trae "$(trae_user_skills_dir)")"
+  local count=0
+  [[ -d "$src" ]] || { err "integrations/trae missing. Run convert.sh first."; return 1; }
+  mkdir -p "$dest"
+  local d
+  while IFS= read -r -d '' d; do
+    local name; name="$(basename "$d")"
+    slug_allowed "$name" || continue
+    skip_linked_dir "$dest/$name" && continue
+    mkdir -p "$dest/$name"
+    install_file "$d/SKILL.md" "$dest/$name/SKILL.md"
+    incr count
+  done < <(find "$src" -mindepth 1 -maxdepth 1 -type d -print0)
+  ok "Trae: $count skills -> $dest"
+  warn "Trae: set TRAE_SKILLS_DIR=.trae/skills (in a project) to install there instead."
 }
 
 install_gemini_cli() {
@@ -1830,6 +1865,7 @@ install_tool() {
     hermes)      install_hermes      ;;
     vibe)        install_vibe        ;;
     dsh)         install_dsh         ;;
+    trae)        install_trae        ;;
   esac
 }
 

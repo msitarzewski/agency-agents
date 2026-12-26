@@ -21,6 +21,7 @@ supported agentic coding tools.
 - **Osaurus** -- `SKILL.md` skills generated in `osaurus/`
 - **[Hermes](hermes/README.md)** -- lazy-router plugin generated in `hermes/`
 - **[DeepSeek Harness](#deepseek-harness)** — `SKILL.md` skills in `dsh/`, installed to `~/.dsh/skills/`
+- **[Trae](#trae)** — `SKILL.md` skills in `trae/`, installed to `~/.trae/skills/`
 
 ## Quick Install
 
@@ -281,3 +282,19 @@ project-scoped skills, run the installer from your project root with
 ```
 
 See [dsh/README.md](dsh/README.md) for details.
+
+---
+
+## Trae
+
+Each agent becomes a Trae skill, `agency-<slug>/SKILL.md`,
+installed to `~/.trae/skills/` (or `~/.trae-cn/skills/` when only `~/.trae-cn`
+exists). For project-scoped skills, run the installer by its full path from
+your project root with `TRAE_SKILLS_DIR=.trae/skills`.
+
+```bash
+./scripts/convert.sh --tool trae
+./scripts/install.sh --tool trae
+```
+
+See [trae/README.md](trae/README.md) for details.
