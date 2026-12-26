@@ -429,6 +429,8 @@ copy_file() {
       same_file "$src" "$record" && return 0
     elif [[ -e "$record" ]]; then
       same_file "$target" "$record" || {
+        # An overlapping install may have just put this same version in place.
+        [[ ! -L "$target" ]] && same_file "$src" "$target" && return 0
         keep_file "$target" "it changed after this script installed it (you, or another program such as the desktop app)"; return 0; }
     elif ! predates_records "$INSTALL_TOOL"; then
       keep_file "$target" "it was not installed by this script"; return 0
@@ -444,6 +446,10 @@ copy_file() {
     if mv -n -- "$p" "$pending" && [[ ! -e "$p" ]]; then announced=true; else rm -f -- "$p" || true; fi
   fi
   if ! $announced; then
+    if [[ -e "$p" || -L "$p" ]]; then
+      err "$INSTALL_TOOL: $p is in the way, perhaps left by an install that was stopped; left $target unchanged. Move it away and run again."
+      return 1
+    fi
     err "$INSTALL_TOOL: could not write an install record in $HOME/.local/state/agency-agents; left $target unchanged."
     return 1
   fi
@@ -468,16 +474,16 @@ is_shortcut() {
 # replace_file <src> <target> <dir> <full path> <record> — put our version in
 # place. The old file is moved aside and checked before it is deleted, and the
 # new one never replaces a file that appeared meanwhile, so a save or another
-# install at the wrong moment is kept. Returns 2 when it kept such a file.
+# install at the wrong moment is kept. Returns 2 when it left such a file.
 replace_file() {
   local src="$1" target="$2" full="$4" known="$5"
   local staged="${3%/}/.${2##*/}.agency-new.$$" aside="${3%/}/.${2##*/}.agency-old.$$" moved=false ours=true
-  local left link="" relink=""
+  local left link="" relink="" old="${3%/}/.${2##*/}.agency-old."
   [[ -L "$target" ]] && link="$(readlink "$target")"
-  for left in "${3%/}/.${2##*/}.agency-old."*; do
+  for left in "$old"*; do
     [[ -e "$left" || -L "$left" ]] || continue
-    [[ "${left##*.agency-old.}" =~ ^[0-9]+$ ]] || continue   # not a name we use
-    warn "$INSTALL_TOOL: found $left, from another install that is still running or was stopped. Wait until all installs finish, then check it for your changes before deleting it."
+    [[ "${left#"$old"}" =~ ^[0-9]+$ ]] || continue   # not a name we use
+    warn "$INSTALL_TOOL: found $left, set aside by an earlier install or one that is still running. Wait until all installs finish, then check it for your changes before deleting it."
     if [[ "$left" == "$aside" ]]; then err "$INSTALL_TOOL: left $target unchanged."; return 1; fi
   done
   if [[ -e "$target" && ! -L "$target" ]]; then
@@ -490,6 +496,9 @@ replace_file() {
     fi
   fi
   if ! write_new "$src" "$staged"; then
+    if [[ -e "$staged" || -L "$staged" ]]; then
+      err "$INSTALL_TOOL: $staged is in the way, perhaps left by an install that was stopped; left $target unchanged. Move it away and run again."; return 1
+    fi
     err "$INSTALL_TOOL: could not write in $3; left $target unchanged."; return 1
   fi
   if [[ -e "$target" || -L "$target" ]]; then
@@ -540,6 +549,9 @@ replace_file() {
   elif [[ ! -e "$target" && ! -L "$target" ]]; then
     err "$INSTALL_TOOL: could not write $target."; return 1
   fi
+  # An overlapping install may have put this same version in place; it also
+  # writes the record. There is nothing to report.
+  [[ ! -L "$target" ]] && same_file "$src" "$target" && return 2
   keep_file "$target" "it changed while this script was running"
   return 2
 }
@@ -2039,9 +2051,9 @@ main() {
   box_bot
   printf "\n"
   if [[ -s "$SKIPPED_LOG" ]]; then
-    warn "Not installed: $(wc -l < "$SKIPPED_LOG" | tr -d ' ') file(s) whose destination is an existing user file or foreign symlink:"
+    warn "Not installed: $(wc -l < "$SKIPPED_LOG" | tr -d ' ') file(s), for the reasons shown:"
     sed 's/^/    /' "$SKIPPED_LOG" >&2
-    warn "Move or remove those destinations, then re-run to install them."
+    warn "To install one of these, move what is there now somewhere safe, then run again."
   fi
   dim "  Run ./scripts/convert.sh to regenerate after adding or editing agents."
   printf "\n"
