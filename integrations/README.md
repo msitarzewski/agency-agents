@@ -287,10 +287,10 @@ See [dsh/README.md](dsh/README.md) for details.
 
 ## Trae
 
-Each agent becomes a Trae skill — a `SKILL.md` prefixed with `agency-` —
-installed to `~/.trae/skills/` (or `~/.trae-cn/skills/` when only Trae CN is
-installed). For project-scoped skills, run the installer from your project
-root with `TRAE_SKILLS_DIR=.trae/skills`.
+Each agent becomes a Trae skill, `agency-<slug>/SKILL.md`,
+installed to `~/.trae/skills/` (or `~/.trae-cn/skills/` when only `~/.trae-cn`
+exists). For project-scoped skills, run the installer by its full path from
+your project root with `TRAE_SKILLS_DIR=.trae/skills`.
 
 ```bash
 ./scripts/convert.sh --tool trae

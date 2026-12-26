@@ -13,20 +13,33 @@ This copies files from `integrations/trae/` to `~/.trae/skills/` (user-wide).
 Trae CN keeps its user skills in `~/.trae-cn/skills/`; the installer uses that
 directory when `~/.trae-cn` exists and `~/.trae` does not.
 
-For project-scoped skills, run the installer from your project root:
+For project-scoped skills, run the installer from your project root, using the
+full path to your copy of this repo:
 
 ```bash
-TRAE_SKILLS_DIR=.trae/skills ./scripts/install.sh --tool trae
+TRAE_SKILLS_DIR=.trae/skills /path/to/agency-agents/scripts/install.sh --tool trae
 ```
 
-`TRAE_SKILLS_DIR` (or `--path`) overrides the destination in every case.
+Trae loads project skills only from folders you trust. If they don't appear,
+check that the project isn't open in Restricted Mode. In an untrusted project,
+these copies also hide your user-wide skills with the same names.
+
+`TRAE_SKILLS_DIR` overrides the default destination, and `--path` overrides both.
+
+To install fewer skills, choose divisions:
+
+```bash
+./scripts/install.sh --tool trae --division engineering
+```
+
+This doesn't remove skills you've already installed.
 
 ## Use a Skill
 
-Trae loads skills from the directories below. Ask for one by name in chat:
+Trae loads skills from the directories below. In chat, type `/` and pick one:
 
 ```
-Use the agency-frontend-developer skill to review this component.
+/agency-frontend-developer Review this component.
 ```
 
 Available slugs follow the pattern `agency-<agent-name>`, e.g.:
@@ -58,7 +71,7 @@ description: 'Expert frontend developer specializing in modern web technologies,
 ```
 
 This is byte-identical to the Antigravity, Osaurus and DeepSeek Harness skill
-output (`skill-md` format), so the Agency Agents app renders it natively.
+output (`skill-md` format).
 
 ## Skill Directories Read by Trae
 

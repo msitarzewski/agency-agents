@@ -1109,9 +1109,9 @@ Each agent becomes a Trae skill (`SKILL.md` with Agent-Skills frontmatter) in `~
 ./scripts/install.sh --tool trae
 ```
 
-Project-scoped install (run from your project root):
+Project-scoped install: run this from your project root, using the full path to your copy of this repo. Trae loads project skills only from folders you trust.
 ```bash
-TRAE_SKILLS_DIR=.trae/skills ./scripts/install.sh --tool trae
+TRAE_SKILLS_DIR=.trae/skills /path/to/agency-agents/scripts/install.sh --tool trae
 ```
 
 See [integrations/trae/README.md](integrations/trae/README.md) for details.
