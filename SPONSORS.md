@@ -1,16 +1,12 @@
 # Sponsors
 
-The Agency is free and MIT licensed. Sponsors help pay for maintenance, testing, and the tools and services behind it.
+The Agency is free and MIT licensed. Sponsors help pay for maintenance, testing, and the tools and services behind it, along with [Michael Sitarzewski](https://github.com/msitarzewski)'s other open source projects.
 
 **[Become a sponsor](https://github.com/sponsors/msitarzewski)**
 
-## Lead sponsors
-
-Limited to four companies. No lead sponsors yet.
-
 ## Company sponsors
 
-No company sponsors yet.
+No company sponsors listed yet.
 
 ## Sustainers
 
@@ -22,22 +18,23 @@ No backers listed yet.
 
 ## One-time company sponsors
 
-Listed for one year. None yet.
+Listed for one year. None listed yet.
 
 ## How listings work
 
 | Tier | Where you're listed |
 |---|---|
-| Lead Sponsor | Large logo at the top of the README sponsor section, and a logo on [agencyagents.bot](https://agencyagents.bot) |
-| Company Sponsor | Small logo and link in the README, plus one other project README of your choice |
-| Sustainer | Name and link in the README of one project you choose, and your name here |
-| Backer | Your name here |
-| Company thank-you (one-time) | Company name and link here for one year |
+| Company Sponsor ($250 a month) | Small logo and link in this repo's README, plus the README of one other project Michael maintains |
+| Sustainer ($50 a month) | Name and link in the README of one project Michael maintains, and your name here |
+| Backer ($15 a month) | Your name here |
+| Company thank-you ($500 one time) | Company name and link here for one year from the day it's added |
 
-Listings are optional. To set yours up, [open an issue](https://github.com/msitarzewski/agency-agents/issues/new/choose) with the name, link, and logo (SVG preferred) you'd like to use. Issues are public, so please leave out anything private.
+Listings are optional. To set yours up, [open a blank issue](https://github.com/msitarzewski/agency-agents/issues/new) from the sponsoring account, or as someone authorized to speak for the sponsoring organization. Include the name, link, or logo you'd like to use, and the project you choose if your tier includes one. Issues are public and will show that you sponsor, so please leave out billing details and anything private.
 
-Monthly listings stay up for as long as the sponsorship is active.
+Monthly listings stay up while the sponsorship is active, and one-time listings stay up for a year, unless we decline or end one under the policy below. If you're unsure about fit, open an issue before sponsoring.
 
 ## Sponsor policy
 
-Sponsors support the work. They don't buy roadmap decisions, pull request approvals, or agent recommendations. Sponsor logos are labeled as sponsors, and the maintainer may decline or end a listing that isn't a good fit for the community.
+Sponsors support the work. They don't buy roadmap decisions, review priority, pull request approvals, agent recommendations, or mentions in agents. Contributions from sponsors follow the same rules as everyone else's. If a change adds or promotes a sponsor's product, we'll disclose the sponsorship in the pull request. If the sponsorship is private, we'll ask first, and we won't merge the change unless we can disclose it.
+
+Every paid listing is labeled as a sponsor. A listing is a thank-you, not an endorsement. The maintainer may decline or end a listing that isn't a good fit for the community.
