@@ -1135,22 +1135,17 @@ Each agent becomes a MiniMax Code skill (`SKILL.md` with Agent-Skills frontmatte
 ./scripts/install.sh --tool mcode
 ```
 
-Custom data directory:
+Project-scoped install: run this from your project root, using the full path to your copy of this repo.
 ```bash
-MINIMAX_DATA_DIR=/path/to/mcode-data ./scripts/install.sh --tool mcode
+/path/to/agency-agents/scripts/install.sh --tool mcode --path .minimax/skills
 ```
 
-Project-scoped install (run from your project root):
-```bash
-./scripts/install.sh --tool mcode --path .minimax/skills
-```
-
-Activate in MiniMax Code with `/skills` or by slash command:
+Use an agent by typing `/` and its name:
 ```
 /agency-frontend-developer review this React component
 ```
 
-See [integrations/mcode/README.md](integrations/mcode/README.md) for details.
+See [integrations/mcode/README.md](integrations/mcode/README.md) for installing fewer agents, custom data folders and details.
 </details>
 
 ---

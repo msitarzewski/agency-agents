@@ -304,10 +304,10 @@ See [trae/README.md](trae/README.md) for details.
 
 ## MiniMax Code
 
-Each agent becomes a MiniMax Code skill — a `SKILL.md` prefixed with
-`agency-` — installed to `${MINIMAX_DATA_DIR:-~/.minimax}/skills/`. For
-project-scoped skills, run the installer from your project root with
-`--path .minimax/skills`.
+Each agent becomes a MiniMax Code skill, `agency-<slug>/SKILL.md`,
+installed to `${MINIMAX_DATA_DIR:-~/.minimax}/skills/`. For
+project-scoped skills, run the installer by its full path from your project root
+with `--path .minimax/skills`.
 
 ```bash
 ./scripts/convert.sh --tool mcode
