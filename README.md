@@ -14,6 +14,12 @@
 >
 > **→ [Download the latest release](https://github.com/msitarzewski/agency-agents-app/releases/latest) · [agencyagents.app](https://agencyagents.app)**
 
+### Keep The Agency running
+
+The Agency is free and MIT licensed, maintained by [Michael Sitarzewski](https://github.com/msitarzewski) and a community of contributors. Sponsors help pay for reviews, testing, and the tools behind it, along with Michael's other open source projects. **The goal is 30 monthly sponsors across all of them.**
+
+**[Become a sponsor](https://github.com/sponsors/msitarzewski)** · **Using it at work?** [Put your company's logo here](SPONSORS.md).
+
 ---
 
 ## 🚀 What Is This?
@@ -66,7 +72,7 @@ Each agent file contains:
 
 Browse the agents below and copy/adapt the ones you need!
 
-### Option 4: Use with Other Tools (GitHub Copilot, Antigravity, Gemini CLI, OpenCode, OpenClaw, Cursor, Aider, Windsurf, Kimi Code, Codex, Osaurus, Hermes, Mistral Vibe, DeepSeek Harness)
+### Option 4: Use with Other Tools (GitHub Copilot, Antigravity, Gemini CLI, OpenCode, OpenClaw, Cursor, Aider, Windsurf, Kimi Code, Codex, Osaurus, Hermes, Mistral Vibe, DeepSeek Harness, Trae)
 
 ```bash
 # Step 1 -- generate integration files for all supported tools
@@ -90,6 +96,7 @@ Browse the agents below and copy/adapt the ones you need!
 ./scripts/install.sh --tool hermes
 ./scripts/install.sh --tool vibe
 ./scripts/install.sh --tool dsh
+./scripts/install.sh --tool trae
 ```
 
 **Install only the teams you need** (not everyone wants every division):
@@ -758,6 +765,7 @@ The Agency works natively with Claude Code, and ships conversion + install scrip
 - **Osaurus** -- `SKILL.md` skills -> `~/.osaurus/skills/`
 - **[Hermes](integrations/hermes/README.md)** -- lazy-router plugin -> `~/.hermes/plugins/`
 - **[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)** — `SKILL.md` skills → `~/.dsh/skills/` (user) or `.dsh/skills/` (project)
+- **[Trae](https://www.trae.ai)** — `SKILL.md` skills → `~/.trae/skills/` (user) or `.trae/skills/` (project)
 
 ---
 
@@ -818,6 +826,8 @@ The installer scans your system for installed tools, shows a checkbox UI, and le
 ```bash
 ./scripts/install.sh --no-interactive --tool all
 ```
+
+**Installing again** — Files that changed since the installer wrote them are kept and reported, not overwritten. If a file differs and the installer has no record of it (for example, from an older install), it saves a copy in `~/.local/state/agency-agents/backups/`, updates the file, and prints how to restore yours. A restored file is kept from then on. To switch one kept file to the current Agency version, move yours away and run the installer again. To switch all of a tool's files, for example after updating them with the desktop app, delete `~/.local/state/agency-agents/records/<tool>` and run it again: they are backed up first. Hermes is the exception: its plugin folder is replaced whole. Avoid saving these files while an install is running: an edit saved at the exact moment a file is replaced can still be lost. If two installs of the same tool overlap, one may fail; run it again.
 
 **Faster runs (parallel)** — On multi-core machines, use `--parallel` so each tool is processed in parallel. Output order across tools is non-deterministic. Works with both interactive and non-interactive install: e.g. `./scripts/install.sh --interactive --parallel` (pick tools, then install in parallel) or `./scripts/install.sh --no-interactive --parallel`. Job count defaults to `nproc` (Linux), `sysctl -n hw.ncpu` (macOS), or 4; override with `--jobs N`.
 
@@ -1094,6 +1104,24 @@ Activate in DeepSeek Harness — user- and model-invocable by default:
 ```
 
 See [integrations/dsh/README.md](integrations/dsh/README.md) for details.
+</details>
+
+<details>
+<summary><strong>Trae</strong></summary>
+
+Each agent becomes a Trae skill (`SKILL.md` with Agent-Skills frontmatter) in `~/.trae/skills/agency-<slug>/` (Trae CN: `~/.trae-cn/skills/`).
+
+```bash
+./scripts/convert.sh --tool trae
+./scripts/install.sh --tool trae
+```
+
+Project-scoped install: run this from your project root, using the full path to your copy of this repo. Trae loads project skills only from folders you trust.
+```bash
+TRAE_SKILLS_DIR=.trae/skills /path/to/agency-agents/scripts/install.sh --tool trae
+```
+
+See [integrations/trae/README.md](integrations/trae/README.md) for details.
 </details>
 
 ---
