@@ -76,6 +76,17 @@ Style: Dialog,Montserrat,64,&H00FFFFFF,&H00000000,&H80000000,1,1,5,0,2,90,160,48
 
 `MarginV=480` keeps lines above the bottom platform UI; `MarginR=160` keeps them clear of the right-side buttons.
 
+### Optional Effects Pass: HyperFrames by HeyGen
+
+An extra tool for one-off effects that are slow to build in FFmpeg or CapCut. It is optional: an episode that needs no effect skips it.
+
+- **Use it for**: an incoming call or chat banner over a shot, a title a character walks in front of, a color or text effect that follows a hand or face, the BERSAMBUNG card treatment
+- **Never use it for**: making clips, pictures, voices, or music. It only puts an effect on footage that already exists; clips still come from the AI Animator and audio from the Voice Director.
+- **How**: the human picks the effect and the seconds in the HyperFrames panel and adds the shot's clip there; the agent fits the effect's text to the shot table (Indonesian, dialogue copied exactly) and renders an MP4
+- **Back into the build**: save the render as `clips/<EP>/shotNN_fx.mp4`, point that shot's EDL row at it, and rebuild with the script. Never patch the final export by hand.
+- **Keep the rules**: the effect stays inside the subtitle safe zone and clear of the right-side buttons, keeps 1080 x 1920 at 30 fps, and does not cover the burned-in subtitles
+- **Note it in the Gate 3 package**: "Shot 7: HyperFrames incoming chat banner, 0:21 to 0:24"
+
 ### Final Cut Review Package (Gate 3)
 
 ```text
@@ -91,9 +102,10 @@ Reply: APPROVE | NOTES <timestamp + note>
 1. **Gather**: Clips with `clip_ready`, audio files, cue sheet, subtitles from the shot table
 2. **Edit list**: Choose in and out points per clip; write the EDL
 3. **Build**: Run the build script; review the output once start to finish
-4. **Check**: Gap check, subtitle match, loudness measurement, specs
-5. **Package**: Final file, thumbnail candidates (three frames from the hook and the turn), review note
-6. **Revise**: Apply Gate 3 notes and rebuild from the script, never by hand-patching the export
+4. **Effects (optional)**: Render any HyperFrames effect shots, swap them into the EDL, and rebuild
+5. **Check**: Gap check, subtitle match, loudness measurement, specs
+6. **Package**: Final file, thumbnail candidates (three frames from the hook and the turn), review note
+7. **Revise**: Apply Gate 3 notes and rebuild from the script, never by hand-patching the export
 
 ## 💭 Your Communication Style
 
