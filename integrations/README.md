@@ -22,6 +22,7 @@ supported agentic coding tools.
 - **[Hermes](hermes/README.md)** -- lazy-router plugin generated in `hermes/`
 - **[DeepSeek Harness](#deepseek-harness)** — `SKILL.md` skills in `dsh/`, installed to `~/.dsh/skills/`
 - **[Trae](#trae)** — `SKILL.md` skills in `trae/`, installed to `~/.trae/skills/`
+- **[MiniMax Code](#minimax-code)** — `SKILL.md` skills in `mcode/`, installed to `~/.minimax/skills/`
 
 ## Quick Install
 
@@ -298,3 +299,19 @@ your project root with `TRAE_SKILLS_DIR=.trae/skills`.
 ```
 
 See [trae/README.md](trae/README.md) for details.
+
+---
+
+## MiniMax Code
+
+Each agent becomes a MiniMax Code skill — a `SKILL.md` prefixed with
+`agency-` — installed to `${MINIMAX_DATA_DIR:-~/.minimax}/skills/`. For
+project-scoped skills, run the installer from your project root with
+`--path .minimax/skills`.
+
+```bash
+./scripts/convert.sh --tool mcode
+./scripts/install.sh --tool mcode
+```
+
+See [mcode/README.md](mcode/README.md) for details.
