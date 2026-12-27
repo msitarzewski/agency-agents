@@ -12,15 +12,15 @@ for agent in first second; do
   printf '%s\n' '---' "name: $agent" 'description: Example agent' 'color: blue' '---' '# Example agent' > "$scratch/repo/engineering/$agent.md"
 done
 mkdir -p "$scratch/bin" "$scratch/tmp"
-cat > "$scratch/bin/cp" <<'EOF'
+cat > "$scratch/bin/mv" <<'EOF'
 #!/usr/bin/env bash
 if [[ "$*" == *"/.claude/agents/"* && "${FAIL_WORKER:-yes}" == yes ]]; then
   echo 'fixture worker copy failed' >&2
   exit 47
 fi
-exec /bin/cp "$@"
+exec /bin/mv "$@"
 EOF
-chmod +x "$scratch/bin/cp"
+chmod +x "$scratch/bin/mv"
 export PATH="$scratch/bin:$PATH" TMPDIR="$scratch/tmp"
 expected_status=0
 printf 'failure\n' | xargs -P 2 -I {} sh -c 'exit 47' || expected_status=$?

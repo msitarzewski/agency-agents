@@ -275,6 +275,47 @@ assert_eq 0 "$RUN_STATUS" "DSH_SKILLS_DIR install exits 0"
   && pass "DSH_SKILLS_DIR leaves DSH_HOME unused" \
   || fail "DSH_SKILLS_DIR leaves DSH_HOME unused"
 
+# Trae reads user skills from ~/.trae/skills (Trae CN: ~/.trae-cn/skills) and
+# project skills from .trae/skills; TRAE_SKILLS_DIR picks the destination.
+home="$(sandbox trae-default)"
+mkdir -p "$home/.trae"
+RUN_OUT="$(HOME="$home" "$INSTALL" --no-interactive --tool trae --agent "$FIRST_ENG_SLUG" 2>&1)"; RUN_STATUS=$?
+assert_eq 0 "$RUN_STATUS" "Trae install exits 0"
+[[ -f "$home/.trae/skills/agency-$FIRST_ENG_SLUG/SKILL.md" ]] \
+  && pass "Trae installs skills into ~/.trae/skills" \
+  || fail "Trae installs skills into ~/.trae/skills"
+
+home="$(sandbox trae-cn)"
+mkdir -p "$home/.trae-cn"
+RUN_OUT="$(HOME="$home" "$INSTALL" --no-interactive --dry-run 2>&1)"; RUN_STATUS=$?
+assert_eq 0 "$RUN_STATUS" "Trae CN detection exits 0"
+tools_line="$(printf '%s\n' "$RUN_OUT" | awk '/^  Tools:/ { print; exit }')"
+case " $tools_line " in
+  *" trae "*) pass "~/.trae-cn alone is detected as Trae" ;;
+  *) fail "~/.trae-cn alone is detected as Trae" ;;
+esac
+RUN_OUT="$(HOME="$home" "$INSTALL" --no-interactive --no-convert --tool trae --agent "$FIRST_ENG_SLUG" 2>&1)"; RUN_STATUS=$?
+assert_eq 0 "$RUN_STATUS" "Trae CN install exits 0"
+[[ -f "$home/.trae-cn/skills/agency-$FIRST_ENG_SLUG/SKILL.md" ]] \
+  && pass "with only ~/.trae-cn present, Trae installs into ~/.trae-cn/skills" \
+  || fail "with only ~/.trae-cn present, Trae installs into ~/.trae-cn/skills"
+[[ ! -e "$home/.trae" ]] \
+  && pass "Trae CN install does not create ~/.trae" \
+  || fail "Trae CN install does not create ~/.trae"
+
+home="$(sandbox trae-skills-dir)"
+trae_skills="$home/project/.trae/skills"
+mkdir -p "$home/.trae"
+RUN_OUT="$(HOME="$home" TRAE_SKILLS_DIR="$trae_skills" "$INSTALL" \
+  --no-interactive --no-convert --tool trae --agent "$FIRST_ENG_SLUG" 2>&1)"; RUN_STATUS=$?
+assert_eq 0 "$RUN_STATUS" "TRAE_SKILLS_DIR install exits 0"
+[[ -f "$trae_skills/agency-$FIRST_ENG_SLUG/SKILL.md" ]] \
+  && pass "TRAE_SKILLS_DIR installs into the project's .trae/skills" \
+  || fail "TRAE_SKILLS_DIR installs into the project's .trae/skills"
+[[ ! -e "$home/.trae/skills" ]] \
+  && pass "TRAE_SKILLS_DIR leaves ~/.trae/skills untouched" \
+  || fail "TRAE_SKILLS_DIR leaves ~/.trae/skills untouched"
+
 # ---------------------------------------------------------------------------
 # 4. Paths with spaces (regression: word-splitting in the install loop)
 # ---------------------------------------------------------------------------
