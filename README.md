@@ -72,7 +72,7 @@ Each agent file contains:
 
 Browse the agents below and copy/adapt the ones you need!
 
-### Option 4: Use with Other Tools (GitHub Copilot, Antigravity, Gemini CLI, OpenCode, OpenClaw, Cursor, Aider, Windsurf, Kimi Code, Codex, Osaurus, Hermes, Mistral Vibe, DeepSeek Harness, Trae)
+### Option 4: Use with Other Tools (GitHub Copilot, Antigravity, Gemini CLI, OpenCode, OpenClaw, Cursor, Aider, Windsurf, Kimi Code, Codex, Osaurus, Hermes, Mistral Vibe, DeepSeek Harness, Trae, MiniMax Code)
 
 ```bash
 # Step 1 -- generate integration files for all supported tools
@@ -97,6 +97,7 @@ Browse the agents below and copy/adapt the ones you need!
 ./scripts/install.sh --tool vibe
 ./scripts/install.sh --tool dsh
 ./scripts/install.sh --tool trae
+./scripts/install.sh --tool mcode
 ```
 
 **Install only the teams you need** (not everyone wants every division):
@@ -765,6 +766,7 @@ The Agency works natively with Claude Code, and ships conversion + install scrip
 - **[Hermes](integrations/hermes/README.md)** -- lazy-router plugin -> `~/.hermes/plugins/`
 - **[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)** — `SKILL.md` skills → `~/.dsh/skills/` (user) or `.dsh/skills/` (project)
 - **[Trae](https://www.trae.ai)** — `SKILL.md` skills → `~/.trae/skills/` (user) or `.trae/skills/` (project)
+- **[MiniMax Code](https://code.minimax.io)** — `SKILL.md` skills → `~/.minimax/skills/` (user) or `.minimax/skills/` (project)
 
 ---
 
@@ -1121,6 +1123,29 @@ TRAE_SKILLS_DIR=.trae/skills /path/to/agency-agents/scripts/install.sh --tool tr
 ```
 
 See [integrations/trae/README.md](integrations/trae/README.md) for details.
+</details>
+
+<details>
+<summary><strong>MiniMax Code</strong></summary>
+
+Each agent becomes a MiniMax Code skill (`SKILL.md` with Agent-Skills frontmatter) in `${MINIMAX_DATA_DIR:-$HOME/.minimax}/skills/agency-<slug>/`.
+
+```bash
+./scripts/convert.sh --tool mcode
+./scripts/install.sh --tool mcode
+```
+
+Project-scoped install: run this from your project root, using the full path to your copy of this repo.
+```bash
+/path/to/agency-agents/scripts/install.sh --tool mcode --path .minimax/skills
+```
+
+Use an agent by typing `/` and its name:
+```
+/agency-frontend-developer review this React component
+```
+
+See [integrations/mcode/README.md](integrations/mcode/README.md) for installing fewer agents, custom data folders and details.
 </details>
 
 ---
