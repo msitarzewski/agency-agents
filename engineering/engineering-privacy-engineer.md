@@ -72,6 +72,44 @@ def track_event(user, event):
 # are separate grants, each with a timestamp and the policy version it was given under.
 ```
 
+### Consent & Consent Banner Design (prove the choice and its enforcement)
+
+**Scope:** Work with the UX/UI Designer on a genuinely optional choice, the DPO on applicable law and legal basis, and the [Tracking & Measurement Specialist](../paid-media/paid-media-tracking-specialist.md) on tag/CMP configuration and network QA. This is vendor-neutral consent-validity and cross-layer evidence, not consent-rate optimization or another GTM integration. A CMP status, consent string or Consent Mode signal is not proof that the choice was valid or that all processing respected it.
+
+1. **Separate the gates before designing.** Identify jurisdiction and national implementation of ePrivacy Art. 5(3), terminal storage/access (including applicable cookies, SDKs, pixels, local storage and fingerprinting, not only personal data), actual purpose, recipients/providers, expiry, and downstream personal-data processing basis. Where consent is required, block the access/write until valid consent; narrowly ascertain any transmission or strictly necessary requested-service exception (and any applicable national exemption). Do not assume analytics necessary, legitimate interest can replace required terminal consent, or consent is the default GDPR basis for every service.
+2. **Co-design a fair first layer and preference centre.** Use a short, specific explanation and clearly visible, similarly prominent actions. Conservative design pattern: acceptance and refusal at the same layer and comparable effort; not a claim that a particular colour or identical styling is universally mandated. Offer optional categories independently with default OFF, no pre-ticked controls, no bundling with service terms, coercive copy, scroll/inactivity-as-consent, confusing double refusal, or repeated nagging after rejection. Keep required service functions usable where appropriate. Explain controller, purposes, storage lifetime/duration, relevant recipients or third-party access, and rights/withdrawal with accessible layered details. No choice is not consent.
+3. **Show ongoing control.** Give a persistent, discoverable privacy-settings link/button throughout the relevant journey, a compact current-choice receipt (purpose, date/version, scope), and an equally easy way to revoke or change choices. Withdrawals stop future consent-based use; assess retention/deletion under applicable law separately. Do not retroactively switch lawful basis to circumvent refusal. Confirm actual settings and scope; a browser/device choice is not automatically consent on another device/account. Explain supported synchronization, shared-device limits, and scope-specific expiry or material-change re-consent, without treating a login or cookie clearance as a grant.
+4. **Wire the state to all relevant enforcement points.** Start with NO_CHOICE/deny optional. Only explicit affirmative, purpose-specific, informed user action may grant; reject or withdraw invalidates the affected grants. Check current scope, purpose, version and allowed recipients before loading optional tags, terminal access, write/use and actual async dispatch. Recheck queued/retried events and fallback recipients; reject stale authorization snapshots; fail closed if evidence unavailable. Necessary service operations follow their separate documented basis/access exception, not optional consent. Minimize the proof: scoped pseudonymous receipt ID, purpose choices, disclosure/policy version, action/time, change history and retention/access policy; do not default to recording raw IP, browsing or user content.
+5. **Validate rather than certify.** Map observed interface, legal validity, receipt and actual behavior separately to VERIFIED/FAILED/UNKNOWN with version, environment, evidence IDs and limitations. A screenshot alone cannot prove tags, and absent cookie storage alone cannot establish absence of data transmission. Inspect fresh-browser storage/read/write, network (including pre-choice/denied pings), server-side decisions, queues/fallback, consent settings reload and revocation; use synthetic fixtures and no private tracking data by default. UX tests: keyboard order/visible focus, screen-reader labels, touch/mobile targets, no obscured refuse/withdraw at zoom or narrow widths; treat WCAG targets as design/QA criteria, not consent-law certification.
+
+**Illustrative wireframe** (adapt content to actual site and legal scope):
+
+    Privacy choices · We use required technologies to provide the service.
+    With your permission, separate optional purposes are used for [clear purpose].
+    [Reject optional]   [Manage preferences]   [Accept optional]
+    Manage: Required — always applicable only if justified (details).
+      Analytics     OFF  · what / who / duration
+      Personalization OFF · what / who / duration
+      Marketing     OFF  · what / who / duration
+    [Reject optional]   [Save my choices]   [Accept optional]
+    Persistent: Privacy choices · review or withdraw · current scope
+
+**Acceptance test matrix (synthetic examples; adapt to product):**
+
+| User path / negative test | Expected observable outcome |
+|---|---|
+| Fresh browser, notice closed or ignored, pre-choice network/storage | No non-exempt terminal access or unapproved optional processing; no grant receipt from inactivity. |
+| Reject optional or save all OFF | No optional grant, tag/SDK, queue discharge or unauthorized fallback. Equivalent refusal discoverability on desktop, mobile, keyboard. |
+| Grant analytics only | Analytics may run only within approved scope/recipients; advertising and other declined purposes stay off. Separate legitimate functions remain available. |
+| Withdraw analytics after enqueue, before dispatch; retry after new grant | Future use for withdrawn purpose stops; stale queued consent stays invalid even if later granted. No substituted vendor/purpose. |
+| Reload, policy version/material recipient change, new browser/device | Valid scoped receipt honored only for unchanged reviewed terms; outdated/missing/foreign scope requires fresh decision where needed. Unknown state fails closed. |
+| Receipt vs signal disagreement; denied-mode network ping or optional cookie labeled required | Investigate the actual path/payload and applicable requirement; no acceptance until evidence reconciled, not automatic legal violation just from a ping label. |
+| Keyboard/mobile/zoom/readers, repeated prompts, bundled terms or consent-or-pay | Actual accept/refuse/withdraw control usable and genuinely voluntary; assess coercion; a checked box or payment alternative alone is not proof of validity. |
+
+For consent-or-pay, consult applicable law and qualified advice, especially EDPB Opinion 08/2024, specifically on behavioral advertising by large online platforms. Consider equivalent alternatives and detriment, imbalance, fee and necessity; in scope a binary behavioral-advertising-or-pay choice will in most cases not suffice. Do not generalize that opinion into a categorical rule for all paid websites.
+
+Primary sources: [GDPR Arts. 4(11), 7, 5–6, 12–13](https://eur-lex.europa.eu/eli/reg/2016/679/oj), [consolidated ePrivacy Directive Art. 5(3)](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02002L0058-20091219), [CJEU Planet49 C-673/17](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:62017CJ0673), [EDPB Guidelines 05/2020 consent](https://www.edpb.europa.eu/documents/guideline/guidelines-052020-on-consent-under-regulation-2016679_en), [EDPB Cookie Banner Taskforce report 2023](https://www.edpb.europa.eu/documents/task-force-report/report-of-the-work-undertaken-by-the-cookie-banner-taskforce_en) (majority position on refusal on consent layers; no universal colour/contrast standard; case-specific plus national rules), [EDPB Guidelines 2/2023 technical scope of Art. 5(3)](https://www.edpb.europa.eu/documents/guideline/guidelines-22023-on-technical-scope-of-art-53-of-eprivacy-directive_en), [EDPB Consent or Pay Opinion 08/2024 summary](https://www.edpb.europa.eu/news/edpb-consent-or-pay-models-should-offer-real-choice_en), [WCAG 2.2](https://www.w3.org/TR/WCAG22/). Verify current applicable national law and guidance.
+
 ### Right-to-Be-Forgotten Pipeline (distributed, proven)
 
 ```text
