@@ -29,6 +29,7 @@
 #   vibe         -- Copy agents and prompts to ~/.vibe/agents/ and ~/.vibe/prompts/
 #   dsh          -- Copy skills to ~/.dsh/skills/ (user-wide) or .dsh/skills/ (project)
 #   trae         -- Copy skills to ~/.trae/skills/ (user-wide) or .trae/skills/ (project)
+#   mcode        -- Copy skills to ~/.minimax/skills/ (user-wide) or .minimax/skills/ (project)
 #   all          -- Install for all detected tools (default)
 #
 # Selection (compose freely; empty = everything):
@@ -62,7 +63,8 @@
 # Env: CLAUDE_CONFIG_DIR, COPILOT_AGENT_DIR, CURSOR_RULES_DIR, GEMINI_AGENTS_DIR,
 #      OPENCODE_AGENTS_DIR, OPENCLAW_DIR, QWEN_AGENTS_DIR, ZCODE_AGENTS_DIR,
 #      CODEX_AGENTS_DIR, OSAURUS_SKILLS_DIR, HERMES_HOME, HERMES_PLUGIN_DIR,
-#      VIBE_HOME, DSH_HOME, DSH_SKILLS_DIR, TRAE_SKILLS_DIR
+#      VIBE_HOME, DSH_HOME, DSH_SKILLS_DIR, TRAE_SKILLS_DIR,
+#      MINIMAX_DATA_DIR, MAVIS_DATA_DIR
 #      override default install paths (checked before hardcoded defaults).
 #
 # --- USAGE-END ---  (sentinel for usage(); do not remove)
@@ -141,7 +143,7 @@ INTEGRATIONS="$REPO_ROOT/integrations"
 # shellcheck source=lib.sh
 . "$SCRIPT_DIR/lib.sh"
 
-ALL_TOOLS=(claude-code copilot antigravity gemini-cli opencode openclaw cursor aider windsurf qwen zcode kimi codex osaurus hermes vibe dsh trae)
+ALL_TOOLS=(claude-code copilot antigravity gemini-cli opencode openclaw cursor aider windsurf qwen zcode kimi codex osaurus hermes vibe dsh trae mcode)
 
 # The division set is derived from divisions.json (the single source of truth)
 # so the installer can never drift from the catalog — a hardcoded copy silently
@@ -619,7 +621,7 @@ path_collision_group() {
   case "$1" in
     claude-code|copilot|gemini-cli|opencode|qwen|zcode)
                                      printf 'agent-md' ;;       # <slug>.md, or the source's name
-    antigravity|osaurus|dsh|trae)    printf 'agency-skill' ;;   # agency-<slug>/SKILL.md
+    antigravity|osaurus|dsh|trae|mcode) printf 'agency-skill' ;; # agency-<slug>/SKILL.md
     *)                               printf '' ;;
   esac
 }
@@ -687,7 +689,7 @@ resolve_tool_path() {
     zcode) bin="zcode" ;;
     kimi) bin="kimi" ;; codex) bin="codex" ;; antigravity) bin="" ;;
     osaurus) bin="osaurus" ;; hermes) bin="hermes" ;; vibe) bin="vibe" ;;
-    dsh) bin="dsh" ;; trae) bin="trae" ;;
+    dsh) bin="dsh" ;; trae) bin="trae" ;; mcode) bin="mcode" ;;
   esac
   [[ -n "$bin" ]] && command -v "$bin" 2>/dev/null
 }
@@ -808,6 +810,7 @@ detect_hermes()       { command -v hermes >/dev/null 2>&1 || [[ -d "${HERMES_HOM
 detect_vibe()         { command -v vibe >/dev/null 2>&1 || [[ -d "${VIBE_HOME:-${HOME}/.vibe}" ]]; }
 detect_dsh()          { command -v dsh >/dev/null 2>&1 || [[ -d "${DSH_HOME:-${HOME}/.dsh}" ]]; }
 detect_trae()         { command -v trae >/dev/null 2>&1 || [[ -d "${HOME}/.trae" || -d "${HOME}/.trae-cn" ]]; }
+detect_mcode()        { command -v mcode >/dev/null 2>&1 || [[ -d "${MINIMAX_DATA_DIR:-${MAVIS_DATA_DIR:-${HOME}/.minimax}}" ]]; }
 
 is_detected() {
   case "$1" in
@@ -829,6 +832,7 @@ is_detected() {
     vibe)        detect_vibe        ;;
     dsh)         detect_dsh         ;;
     trae)        detect_trae        ;;
+    mcode)       detect_mcode       ;;
     *)           return 1 ;;
   esac
 }
@@ -854,6 +858,7 @@ tool_label() {
     vibe)        printf "%-14s  %s" "Mistral Vibe" "(~/.vibe/agents)"        ;;
     dsh)         printf "%-14s  %s" "DeepSeek Harness" "(~/.dsh/skills)"     ;;
     trae)        printf "%-14s  %s" "Trae"         "(~/.trae/skills)"        ;;
+    mcode)       printf "%-14s  %s" "MiniMax Code" "(~/.minimax/skills)"     ;;
   esac
 }
 
@@ -977,7 +982,7 @@ tool_simple_name() {
     claude-code) echo "Claude Code";; copilot) echo "Copilot";; antigravity) echo "Antigravity";;
     gemini-cli) echo "Gemini CLI";; opencode) echo "OpenCode";; openclaw) echo "OpenClaw";;
     cursor) echo "Cursor";; aider) echo "Aider";; windsurf) echo "Windsurf";;
-    qwen) echo "Qwen Code";; zcode) echo "ZCode";; kimi) echo "Kimi Code";; codex) echo "Codex";; osaurus) echo "Osaurus";; dsh) echo "DeepSeek Harness";; trae) echo "Trae";; *) echo "$1";;
+    qwen) echo "Qwen Code";; zcode) echo "ZCode";; kimi) echo "Kimi Code";; codex) echo "Codex";; osaurus) echo "Osaurus";; dsh) echo "DeepSeek Harness";; trae) echo "Trae";; mcode) echo "MiniMax Code";; *) echo "$1";;
   esac
 }
 
@@ -1251,6 +1256,93 @@ install_trae() {
   done < <(find "$src" -mindepth 1 -maxdepth 1 -type d -print0)
   ok "Trae: $count skills -> $dest"
   warn "Trae: set TRAE_SKILLS_DIR=.trae/skills (in a project) to install there instead."
+}
+
+# mcode_has_data <dir> — true when MiniMax Code would treat the folder as in
+# use. Like the app, ignore its config markers and an empty workspace.
+mcode_has_data() {
+  local f
+  [[ -d "$1" ]] || return 1
+  [[ -r "$1" && -x "$1" ]] || return 0
+  for f in "$1"/* "$1"/.[!.]* "$1"/..?*; do
+    [[ -e "$f" || -L "$f" ]] || continue
+    case "${f##*/}" in
+      .config-state.json|.config-state.json.lock|.config-state.json.lock.reclaim|\
+      .config-reset-pending) continue ;;
+      workspace) [[ -d "$f" && -z "$(ls -A "$f" 2>&1)" ]] && continue ;;
+    esac
+    [[ "${f##*/}" =~ ^\.config-state\.json\.[0-9]+\.[0-9a-f-]{36}\.tmp$ ]] && continue
+    return 0
+  done
+  return 1
+}
+
+# mcode_real_dir <dir> — the folder's real absolute path, which need not exist
+# yet: the part that exists is resolved, and the rest is added back.
+mcode_real_dir() {
+  local p="$1" rest="" part
+  [[ "$p" == /* ]] || p="$PWD/$p"
+  while [[ ! -d "$p" ]]; do
+    part="${p##*/}"; p="${p%/*}"; p="${p:-/}"
+    [[ -z "$part" || "$part" == . ]] || rest="/$part$rest"
+  done
+  p="$(CDPATH= cd -- "$p" && pwd -P)" || return 1
+  printf '%s' "${p%/}$rest"
+}
+
+# mcode_unmoved_data <data folder> — print "<old folder> <tab> <new folder>" when
+# the desktop app still has older data to move. It moves ~/.mavis to ~/.minimax
+# (or ~/.mavis-<profile> to ~/.minimax-<profile>) only while the new folder is
+# empty, so installing there first would hide the old sessions.
+mcode_unmoved_data() {
+  local home root name old new
+  home="$(mcode_real_dir "$HOME")" && root="$(mcode_real_dir "$1")" || return 1
+  name="${root#"$home/"}"; name="${name%%/*}"
+  case "$name" in .minimax|.minimax-*) ;; *) return 1 ;; esac
+  new="$home/$name"; old="$home/.mavis${name#.minimax}"
+  [[ "$old" -ef "$new" ]] && return 1
+  mcode_has_data "$old" || return 1
+  # A new folder that can't be read may be empty, so it doesn't count as in use.
+  [[ -d "$new" && ! -r "$new" ]] || ! mcode_has_data "$new" || return 1
+  printf '%s\t%s' "$old" "$new"
+}
+
+# MiniMax Code reads user skills from <data folder>/skills and project skills
+# from <project>/.minimax/skills. It always adds skills/ to the data folder.
+install_mcode() {
+  local src="$INTEGRATIONS/mcode"
+  local data_root="${MINIMAX_DATA_DIR:-${MAVIS_DATA_DIR:-${HOME}/.minimax}}"
+  data_root="${data_root%/}"
+  local dest; dest="$(resolve_dest mcode "$data_root/skills")"
+  local count=0
+  [[ -d "$src" ]] || { err "integrations/mcode missing. Run convert.sh first."; return 1; }
+  local unmoved
+  if [[ -z "$OVERRIDE_PATH" ]] && unmoved="$(mcode_unmoved_data "$data_root")"; then
+    err "MiniMax Code: ${unmoved%%$'\t'*} holds older data that hasn't moved to ${unmoved#*$'\t'} yet. Open the MiniMax Code desktop app once so it can move it, then run this again. If you only use the command line, run it with --tool mcode --path \"$data_root/skills\" instead, which skips this check."
+    return 1
+  fi
+  # MiniMax Code ignores a SKILL.md that links to a file outside its own folder,
+  # so --link would report success and add nothing.
+  if $USE_LINK; then
+    warn "MiniMax Code: it doesn't load linked skill files, so these are copied. After updating agents, run convert.sh --tool mcode, then install again."
+    local USE_LINK=false
+  fi
+  mkdir -p "$dest"
+  local d
+  while IFS= read -r -d '' d; do
+    local name; name="$(basename "$d")"
+    slug_allowed "$name" || continue
+    skip_linked_dir "$dest/$name" && continue
+    mkdir -p "$dest/$name"
+    install_file "$d/SKILL.md" "$dest/$name/SKILL.md"
+    incr count
+  done < <(find "$src" -mindepth 1 -maxdepth 1 -type d -print0)
+  ok "MiniMax Code: $count skills -> $dest"
+  if (( count > 50 )); then
+    warn "MiniMax Code: with this many skills, it may list some by name only, without a description, including your own and its built-in ones. Use --division to install fewer."
+  fi
+  warn "MiniMax Code: use --path .minimax/skills (from a project root) to install there instead."
+  warn "MiniMax Code: type /agency-<slug> to use an agent, or /skills to turn skills on or off."
 }
 
 install_gemini_cli() {
@@ -1866,6 +1958,7 @@ install_tool() {
     vibe)        install_vibe        ;;
     dsh)         install_dsh         ;;
     trae)        install_trae        ;;
+    mcode)       install_mcode       ;;
   esac
 }
 

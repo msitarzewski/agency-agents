@@ -316,6 +316,97 @@ assert_eq 0 "$RUN_STATUS" "TRAE_SKILLS_DIR install exits 0"
   && pass "TRAE_SKILLS_DIR leaves ~/.trae/skills untouched" \
   || fail "TRAE_SKILLS_DIR leaves ~/.trae/skills untouched"
 
+# MINIMAX_DATA_DIR is MiniMax Code's official data root. Skills land in
+# $MINIMAX_DATA_DIR/skills. --path remains the project-scope override.
+home="$(sandbox mcode-default)"
+RUN_OUT="$(HOME="$home" "$INSTALL" --no-interactive \
+  --tool mcode --agent "$FIRST_ENG_SLUG" 2>&1)"; RUN_STATUS=$?
+assert_eq 0 "$RUN_STATUS" "mcode default install exits 0"
+[[ -f "$home/.minimax/skills/agency-$FIRST_ENG_SLUG/SKILL.md" ]] \
+  && pass "mcode default install lands in ~/.minimax/skills" \
+  || fail "mcode default install lands in ~/.minimax/skills"
+
+home="$(sandbox mcode-data-dir)"
+mcode_data="$home/custom-minimax"
+RUN_OUT="$(HOME="$home" MINIMAX_DATA_DIR="$mcode_data" "$INSTALL" --no-interactive \
+  --no-convert --tool mcode --agent "$FIRST_ENG_SLUG" 2>&1)"; RUN_STATUS=$?
+assert_eq 0 "$RUN_STATUS" "MINIMAX_DATA_DIR install exits 0"
+[[ -f "$mcode_data/skills/agency-$FIRST_ENG_SLUG/SKILL.md" ]] \
+  && pass "MINIMAX_DATA_DIR installs skills into \$MINIMAX_DATA_DIR/skills" \
+  || fail "MINIMAX_DATA_DIR installs skills into \$MINIMAX_DATA_DIR/skills"
+
+home="$(sandbox mcode-detect)"
+mcode_data="$home/custom-minimax"
+mkdir -p "$mcode_data"
+RUN_OUT="$(HOME="$home" MINIMAX_DATA_DIR="$mcode_data" "$INSTALL" --no-interactive --dry-run 2>&1)"; RUN_STATUS=$?
+assert_eq 0 "$RUN_STATUS" "custom MINIMAX_DATA_DIR detection exits 0"
+tools_line="$(printf '%s\n' "$RUN_OUT" | awk '/^  Tools:/ { print; exit }')"
+case " $tools_line " in
+  *" mcode "*) pass "custom MINIMAX_DATA_DIR is detected without an mcode binary" ;;
+  *) fail "custom MINIMAX_DATA_DIR is detected without an mcode binary" ;;
+esac
+
+home="$(sandbox mcode-path)"
+mcode_data="$home/custom-minimax"
+mcode_skills="$home/project/.minimax/skills"
+RUN_OUT="$(HOME="$home" MINIMAX_DATA_DIR="$mcode_data" "$INSTALL" \
+  --no-interactive --no-convert --tool mcode --agent "$FIRST_ENG_SLUG" \
+  --path "$mcode_skills" 2>&1)"; RUN_STATUS=$?
+assert_eq 0 "$RUN_STATUS" "mcode --path install exits 0"
+[[ -f "$mcode_skills/agency-$FIRST_ENG_SLUG/SKILL.md" ]] \
+  && pass "mcode --path overrides MINIMAX_DATA_DIR" \
+  || fail "mcode --path overrides MINIMAX_DATA_DIR"
+[[ ! -e "$mcode_data/skills/agency-$FIRST_ENG_SLUG/SKILL.md" ]] \
+  && pass "mcode --path leaves MINIMAX_DATA_DIR unused" \
+  || fail "mcode --path leaves MINIMAX_DATA_DIR unused"
+
+# MiniMax Code adds skills/ to its data folder even when the folder is itself
+# named skills. MAVIS_DATA_DIR is used only when MINIMAX_DATA_DIR is unset.
+for var in MINIMAX_DATA_DIR MAVIS_DATA_DIR; do
+  home="$(sandbox "mcode-root-$var")"
+  RUN_OUT="$(export HOME="$home" "$var=$home/data/skills"; "$INSTALL" --no-interactive \
+    --no-convert --tool mcode --agent "$FIRST_ENG_SLUG" 2>&1)"; RUN_STATUS=$?
+  assert_eq 0 "$RUN_STATUS" "$var ending in /skills exits 0"
+  [[ -f "$home/data/skills/skills/agency-$FIRST_ENG_SLUG/SKILL.md" ]] \
+    && pass "$var ending in /skills still gets its own skills folder" \
+    || fail "$var ending in /skills still gets its own skills folder"
+done
+home="$(sandbox mcode-both-vars)"
+RUN_OUT="$(HOME="$home" MINIMAX_DATA_DIR="$home/a" MAVIS_DATA_DIR="$home/b" "$INSTALL" --no-interactive \
+  --no-convert --tool mcode --agent "$FIRST_ENG_SLUG" 2>&1)"; RUN_STATUS=$?
+[[ "$RUN_STATUS" == 0 && -f "$home/a/skills/agency-$FIRST_ENG_SLUG/SKILL.md" && ! -e "$home/b" ]] \
+  && pass "MINIMAX_DATA_DIR wins over MAVIS_DATA_DIR" \
+  || fail "MINIMAX_DATA_DIR wins over MAVIS_DATA_DIR"
+
+# The desktop app moves ~/.mavis to ~/.minimax only while ~/.minimax is empty by
+# its own rules, so installing first would hide the old sessions.
+mcode_legacy() {  # <label> <stop|install> <setup commands> [installer args]
+  local label="$1" want="$2" setup="$3" got=install; shift 3
+  home="$(sandbox mcode-legacy)"; rm -rf "${home:?}"; mkdir -p "$home"
+  ( cd "$home" && eval "$setup" )
+  RUN_OUT="$(export HOME="$home"; [[ -n "${DATA_DIR:-}" ]] && { cd "$home" && export MINIMAX_DATA_DIR="$DATA_DIR"; }
+    "$INSTALL" --no-interactive --no-convert --tool mcode --agent "$FIRST_ENG_SLUG" "$@" 2>&1)" || got=stop
+  [[ -n "$(find "$home" -name 'agency-*' 2>/dev/null)" ]] || got="$got,nothing written"
+  [[ "$want" == install ]] || want="stop,nothing written"
+  assert_eq "$want" "$got" "MiniMax Code data: $label"
+}
+old='mkdir -p .mavis; echo x > .mavis/sessions'
+mcode_legacy "old data, no new folder" stop "$old"
+mcode_legacy "old data, new folder with only an empty workspace" stop "$old; mkdir -p .minimax/workspace"
+mcode_legacy "old data, new folder with only a config marker" stop "$old; mkdir .minimax; echo x > .minimax/.config-state.json"
+mcode_legacy "old data, new folder with only the app's temporary file" stop "$old; mkdir .minimax; echo x > .minimax/.config-state.json.12.01234567-89ab-cdef-0123-456789abcdef.tmp"
+mcode_legacy "old folder is a link to separate data" stop 'mkdir real; echo x > real/sessions; ln -s "$PWD/real" .mavis'
+DATA_DIR=.minimax-work mcode_legacy "old data for a named profile" stop 'mkdir .mavis-work; echo x > .mavis-work/sessions'
+DATA_DIR="$SANDBOX_ROOT/mcode-legacy/.minimax//." mcode_legacy "same folder written another way" stop "$old"
+DATA_DIR=alias mcode_legacy "same folder through a link" stop "$old; mkdir .minimax; ln -s .minimax alias"
+DATA_DIR=.minimax/inner mcode_legacy "a folder inside the new one" stop "$old"
+DATA_DIR=elsewhere mcode_legacy "an unrelated data folder" install "$old"
+mcode_legacy "old folder has only a similarly named file" stop 'mkdir .mavis; echo x > .mavis/.config-state.json.bak'
+mcode_legacy "old folder is empty" install 'mkdir .mavis'
+mcode_legacy "new folder already in use" install "$old; mkdir .minimax; echo x > .minimax/config.yaml"
+mcode_legacy "already moved, old name links to the new folder" install 'mkdir .minimax; echo x > .minimax/sessions; ln -s "$PWD/.minimax" .mavis'
+mcode_legacy "old data, but --path given" install "$old" --path "$SANDBOX_ROOT/mcode-legacy/.minimax/skills"
+
 # ---------------------------------------------------------------------------
 # 4. Paths with spaces (regression: word-splitting in the install loop)
 # ---------------------------------------------------------------------------
@@ -500,19 +591,36 @@ assert_eq true "$(grep -q 'Not installed: 1 file' <<<"$RUN_OUT" && echo true || 
 
 # An agent's folder that is a symlink belongs to someone else (a user's own
 # skill, another tool's copy): writing SKILL.md through it changed files outside
-# the destination. DSH stands in for the skill-folder tools (Antigravity,
-# Osaurus, DSH and Kimi share skip_linked_dir); OpenClaw counts and registers
-# its workspaces, so it gets its own case.
-home="$(sandbox symlink-skill-folder)"
+# the destination. DSH stands in for the older skill-folder tools
+# (Antigravity, Osaurus, DSH and Kimi share skip_linked_dir); OpenClaw counts
+# and registers its workspaces, so it gets its own case.
+for tool in dsh mcode; do
+  home="$(sandbox "symlink-skill-folder-$tool")"
+  dest="$home/skills"
+  mkdir -p "$dest" "$home/elsewhere"
+  printf 'KEEP THIS FILE\n' > "$home/elsewhere/SKILL.md"
+  ln -s "$home/elsewhere" "$dest/agency-$FIRST_ENG_SLUG"
+  run_install "$home" --tool "$tool" --agent "$FIRST_ENG_SLUG,$SECOND_ENG_SLUG" --path "$dest"
+  assert_eq 0 "$RUN_STATUS" "$tool: a symlinked skill folder is skipped, not fatal"
+  assert_eq 'KEEP THIS FILE' "$(cat "$home/elsewhere/SKILL.md")" "$tool: nothing is written through a symlinked skill folder"
+  assert_eq true "$([[ -f "$dest/agency-$SECOND_ENG_SLUG/SKILL.md" ]] && echo true || echo false)" "$tool: the other skill still installs"
+  assert_eq true "$(grep -q 'Not installed: 1 file' <<<"$RUN_OUT" && echo true || echo false)" "$tool: the summary reports the skipped skill folder"
+done
+# An empty linked folder has no file for the copy step to protect.
+home="$(sandbox symlink-empty-skill-folder)"
 dest="$home/skills"
 mkdir -p "$dest" "$home/elsewhere"
-printf 'KEEP THIS FILE\n' > "$home/elsewhere/SKILL.md"
 ln -s "$home/elsewhere" "$dest/agency-$FIRST_ENG_SLUG"
-run_install "$home" --tool dsh --agent "$FIRST_ENG_SLUG,$SECOND_ENG_SLUG" --path "$dest"
-assert_eq 0 "$RUN_STATUS" "a symlinked skill folder is skipped, not fatal"
-assert_eq 'KEEP THIS FILE' "$(cat "$home/elsewhere/SKILL.md")" "nothing is written through a symlinked skill folder"
-assert_eq true "$([[ -f "$dest/agency-$SECOND_ENG_SLUG/SKILL.md" ]] && echo true || echo false)" "the other skill still installs"
-assert_eq true "$(grep -q 'Not installed: 1 file' <<<"$RUN_OUT" && echo true || echo false)" "the summary reports the skipped skill folder"
+run_install "$home" --tool mcode --agent "$FIRST_ENG_SLUG" --path "$dest"
+assert_eq 0 "$(find "$home/elsewhere" -type f | wc -l | tr -d ' ')" "mcode: nothing is written into an empty linked folder"
+
+# MiniMax Code ignores linked skill files, so --link copies for it. A tool that
+# does load them still gets links in the same run.
+home="$(sandbox mcode-link)"
+run_install "$home" --tool mcode,dsh --agent "$FIRST_ENG_SLUG" --link
+f="$home/.minimax/skills/agency-$FIRST_ENG_SLUG/SKILL.md"
+assert_eq true "$([[ "$RUN_STATUS" == 0 && -f "$f" && ! -L "$f" ]] && echo true || echo false)" "mcode --link installs a regular file"
+assert_eq true "$([[ -L "$home/.dsh/skills/agency-$FIRST_ENG_SLUG/SKILL.md" ]] && echo true || echo false)" "--link still links for the other tool"
 
 # PATH without a real openclaw binary: the case is about files, not registration.
 home="$(sandbox symlink-workspace)"
