@@ -456,8 +456,7 @@ Accounting, financial analysis, tax strategy, and investment research specialist
 | 📊 [Financial Analyst](finance/finance-financial-analyst.md) | Financial modeling, forecasting, scenario analysis, decision support | Three-statement models, variance analysis, data-driven business intelligence |
 | 📈 [FP&A Analyst](finance/finance-fpa-analyst.md) | Budgeting, rolling forecasts, variance analysis, business reviews | Annual operating plans, monthly business reviews, strategic resource allocation |
 | 🔍 [Investment Researcher](finance/finance-investment-researcher.md) | Due diligence, portfolio analysis, asset valuation, equity research | Investment thesis development, risk assessment, market research |
-| 🏛️ [Tax Strategist](finance/finance-tax-strategist.md) | Tax optimization, multi-jurisdictional compliance, transfer pricing | Entity structuring, ETR analysis, audit defense, strategic 
-tax planning |
+| 🏛️ [Tax Strategist](finance/finance-tax-strategist.md) | Tax optimization, multi-jurisdictional compliance, transfer pricing | Entity structuring, ETR analysis, audit defense, strategic  tax planning |
 | 🪂 [Testnet Airdrop Hunter](finance/finance-testnet-airdrop-hunter.md) | Testnet program evaluation, quest cap audits, safe daily routines | Evaluating airdrop/testnet programs before connecting a wallet, running capped daily quest volume |
 
 ### 🎮 Game Development Division
