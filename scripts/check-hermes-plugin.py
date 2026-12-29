@@ -96,6 +96,26 @@ def main() -> int:
         assert inspected["success"] is True
         assert inspected["agent"]["slug"] == slug
 
+        # Runbook rosters reference agents by filename stem, not rendered slug.
+        inspect = ctx.tools["agency_agents_inspect"]["handler"]
+        runbooks = json.loads(
+            (REPO_ROOT / "strategy" / "runbooks.json").read_text(encoding="utf-8")
+        )["runbooks"]
+        stems = {
+            stem
+            for runbook in runbooks
+            for group in runbook["roster"]
+            for stem in group["agents"]
+        }
+        assert stems, "runbooks.json should reference agents"
+        for stem in sorted(stems):
+            found = json.loads(inspect({"agent": stem}))
+            assert found["success"] is True, f"runbook agent not found: {stem}"
+            assert Path(found["agent"]["source_path"]).stem == stem, (
+                f"runbook agent {stem} resolved to {found['agent']['source_path']}"
+            )
+        assert json.loads(inspect({"agent": "no-such-agent"}))["success"] is False
+
     print("PASSED: generated Hermes plugin schemas and routing behavior are valid.")
     return 0
 
