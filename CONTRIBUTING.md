@@ -226,6 +226,10 @@ those services are essential to the agent's function. When they do:
    by a service your agent names, even an optional one, say so in the PR
    description. The connection alone doesn't count against your PR
 
+This isn't a place to build an audience for your project. If you own or work
+for a service, your agent can mention it where it helps with the job, but it
+has to work without it.
+
 The test: *is this agent for the user, or for the vendor?* An agent that
 solves the user's problem using a service belongs here. A service's
 quickstart guide wearing an agent costume does not.
