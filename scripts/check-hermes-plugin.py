@@ -116,6 +116,17 @@ def main() -> int:
             )
         assert json.loads(inspect({"agent": "no-such-agent"}))["success"] is False
 
+        # A stem must never reach a different agent, on a runbook roster or not.
+        # Compare the whole path: two divisions could share a filename.
+        for agent in plugin._load_agents():
+            stem = Path(agent["source_path"]).stem
+            found = json.loads(inspect({"agent": stem}))
+            assert found["success"] is True, f"agent stem not found: {stem}"
+            assert found["agent"]["source_path"] == agent["source_path"], (
+                f"stem {stem} resolved to {found['agent']['source_path']}, "
+                f"not {agent['source_path']}"
+            )
+
     print("PASSED: generated Hermes plugin schemas and routing behavior are valid.")
     return 0
 
