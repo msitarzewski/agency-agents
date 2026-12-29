@@ -222,6 +222,9 @@ those services are essential to the agent's function. When they do:
 3. **Don't duplicate vendor docs** — reference them, don't reproduce them.
    The agent file should read like an agent, not a getting-started guide
 4. **Prefer services with free tiers** so contributors can test the agent
+5. **Disclose any connection** — if you own, maintain, work for, or are paid
+   by a service your agent names, even an optional one, say so in the PR
+   description. The connection alone doesn't count against your PR
 
 The test: *is this agent for the user, or for the vendor?* An agent that
 solves the user's problem using a service belongs here. A service's
@@ -243,7 +246,7 @@ Want agency-agents to install into a new tool (a CLI, editor, or agent runtime)?
 
 1. **`tools.json`** — add an entry with `id`, `label`, `kebab`, `format`, `installKind`, `dest`, plus detect/version/scope and display fields. **Reuse an existing `format`** if your tool's rendered files are byte-identical to another's (e.g. tools that consume `SKILL.md` share `"format": "skill-md"` — no new renderer needed). Set `installKind` to `per-agent`, `roster`, or `plugin`. Set `icon` to `null` unless the [app](https://github.com/msitarzewski/agency-agents-app) ships a brand SVG for it.
 2. **`scripts/convert.sh`** — add a `convert_<tool>()` (or reuse a shared `format` renderer) and wire it into the tool list + `--help`.
-3. **`scripts/install.sh`** — add an `install_<tool>()` and register it in `ALL_TOOLS` + detection/labeling + `--help`.
+3. **`scripts/install.sh`** — add an `install_<tool>()` and register it in `ALL_TOOLS` + detection/labeling + `--help`. Write files with `install_file`, which keeps users' own files, and leave `predates_records` alone: it lists only tools that were installed before the installer kept records.
 4. **`.gitignore`** — add a rule for your tool's generated output under `integrations/<tool>/`. **This step is required and easy to miss.** Converted agent/skill files are generated locally by `convert.sh` and are **never committed** (see "Things we'll always close" below) — only `integrations/<tool>/README.md` is tracked. Match an existing per-tool entry.
 5. **`integrations/<tool>/README.md`** — a short doc for the integration (every tool has one; it's the only committed file in the tool's directory).
 6. **Run `./scripts/check-tools.sh`** — it must pass. It cross-checks `tools.json` against `install.sh` and `convert.sh` and flags anything missing.

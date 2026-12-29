@@ -28,6 +28,8 @@
 #   hermes       -- Copy lazy-router plugin to ~/.hermes/plugins/ and enable it
 #   vibe         -- Copy agents and prompts to ~/.vibe/agents/ and ~/.vibe/prompts/
 #   dsh          -- Copy skills to ~/.dsh/skills/ (user-wide) or .dsh/skills/ (project)
+#   trae         -- Copy skills to ~/.trae/skills/ (user-wide) or .trae/skills/ (project)
+#   mcode        -- Copy skills to ~/.minimax/skills/ (user-wide) or .minimax/skills/ (project)
 #   all          -- Install for all detected tools (default)
 #
 # Selection (compose freely; empty = everything):
@@ -51,10 +53,18 @@
 #   --jobs N              Max parallel jobs (default: nproc or 4)
 #   --help                Show this help
 #
+# Installing again:
+#   Files changed since this script installed them are kept and reported, not
+#   overwritten. A file that differs and has no install record (older installs)
+#   is copied to ~/.local/state/agency-agents/backups/ before it is updated. To
+#   get the Agency version of a kept file, move yours away and install again.
+#   Hermes is the exception: its plugin folder is replaced whole.
+#
 # Env: CLAUDE_CONFIG_DIR, COPILOT_AGENT_DIR, CURSOR_RULES_DIR, GEMINI_AGENTS_DIR,
 #      OPENCODE_AGENTS_DIR, OPENCLAW_DIR, QWEN_AGENTS_DIR, ZCODE_AGENTS_DIR,
 #      CODEX_AGENTS_DIR, OSAURUS_SKILLS_DIR, HERMES_HOME, HERMES_PLUGIN_DIR,
-#      VIBE_HOME, DSH_HOME, DSH_SKILLS_DIR
+#      VIBE_HOME, DSH_HOME, DSH_SKILLS_DIR, TRAE_SKILLS_DIR,
+#      MINIMAX_DATA_DIR, MAVIS_DATA_DIR
 #      override default install paths (checked before hardcoded defaults).
 #
 # --- USAGE-END ---  (sentinel for usage(); do not remove)
@@ -133,7 +143,7 @@ INTEGRATIONS="$REPO_ROOT/integrations"
 # shellcheck source=lib.sh
 . "$SCRIPT_DIR/lib.sh"
 
-ALL_TOOLS=(claude-code copilot antigravity gemini-cli opencode openclaw cursor aider windsurf qwen zcode kimi codex osaurus hermes vibe dsh)
+ALL_TOOLS=(claude-code copilot antigravity gemini-cli opencode openclaw cursor aider windsurf qwen zcode kimi codex osaurus hermes vibe dsh trae mcode)
 
 # The division set is derived from divisions.json (the single source of truth)
 # so the installer can never drift from the catalog — a hardcoded copy silently
@@ -311,19 +321,257 @@ validate_division() {
 USE_LINK=false        # --link
 OVERRIDE_PATH=""      # --path (single-destination override)
 
+# Installed copies are recorded, so a later run can tell our files from the
+# user's. A record is a copy of the file as installed, kept per tool under the
+# file's full path: records/<tool>/<path>. It is never shared between tools.
+INSTALL_TOOL=""       # the tool being installed (set by install_tool)
+BACKUP_DIR=""         # this tool's backup folder, created on first use
+
+# predates_records <tool> — true for tools the installer supported before it
+# kept records. A file of theirs without a record may be our own older copy, so
+# it is backed up and updated. Do not add new tools here: for them, a file
+# without a record was never ours, and it is kept.
+predates_records() {
+  case "$1" in
+    claude-code|copilot|antigravity|gemini-cli|opencode|openclaw|cursor|aider|\
+    windsurf|qwen|zcode|kimi|codex|osaurus|vibe|dsh) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+# same_file <a> <b> — true only when both were read and are byte-identical. An
+# error counts as different, which always leads to keeping the user's file.
+# Some minimal Linux images have no cmp; od is in coreutils, like cp.
+same_file() {
+  [[ -f "$1" && -r "$1" && -f "$2" && -r "$2" ]] || return 1
+  if command -v cmp >/dev/null 2>&1; then
+    cmp -s -- "$1" "$2"
+  else
+    local a b
+    a="$(od -An -v -tx1 < "$1")" && b="$(od -An -v -tx1 < "$2")" && [[ "$a" == "$b" ]]
+  fi
+}
+
+# write_new <src> <file> — create <file> as a full copy, or leave nothing.
+# noclobber (set -C) refuses an existing file and never follows a link.
+write_new() {
+  ( set -C; : > "$2" ) || return 1
+  cat "$1" > "$2" || { rm -f -- "$2"; return 1; }
+}
+
+# keep_file <file> <why> — leave a user's file alone and report it.
+keep_file() {
+  warn "Kept $1 — $2."
+  [[ -n "${SKIPPED_LOG:-}" ]] && printf '%s (%s)\n' "$1" "$2" >> "$SKIPPED_LOG"
+  return 0
+}
+
+# backup_file <file> <full path> — private, verified copy outside the tool's
+# folder. Fails, without touching the file, when the copy cannot be verified.
+backup_file() {
+  local root="$HOME/.local/state/agency-agents/backups"
+  if [[ -z "$BACKUP_DIR" ]]; then
+    BACKUP_DIR="$(umask 077; mkdir -p "$root" \
+      && mktemp -d "$root/$INSTALL_TOOL-$(date +%Y%m%d-%H%M%S).XXXXXX")" || BACKUP_DIR=""
+    if [[ -z "$BACKUP_DIR" ]]; then
+      err "$INSTALL_TOOL: could not create a backup folder in $root; left $1 unchanged."
+      return 1
+    fi
+    # Printed before the first update, so it is there even if the run stops.
+    warn "$INSTALL_TOOL: files that differ and have no install record are copied to $BACKUP_DIR before updating. If you wrote or edited one, copy it back and later installs keep it, for example: $(printf 'cp %q %q' "$BACKUP_DIR$2" "$2")"
+  fi
+  local copy="$BACKUP_DIR$2"
+  if ! ( umask 077; mkdir -p "${copy%/*}" && cp -p "$1" "$copy" ) || ! same_file "$1" "$copy"; then
+    err "$INSTALL_TOOL: could not back up $1; left it unchanged."
+    return 1
+  fi
+}
+
+# copy_file <src> <file> — install one copy without losing a user's file.
+#   same as ours             -> only record it
+#   matches the record       -> ours, unedited: update
+#   differs from the record  -> changed since: keep and report
+#   no record                -> older tool: back up, then update; new tool: keep
+copy_file() {
+  local src="$1" target="$2" name="${2##*/}" dir="." full state record pending p
+  if [[ "$target" == */* ]]; then dir="${target%/*}"; dir="${dir:-/}"; fi
+  dir="$(CDPATH= cd -- "$dir" && pwd -P)" || return 1
+  full="${dir%/}/$name"
+  state="$HOME/.local/state"
+  record="$state/agency-agents/records/$INSTALL_TOOL$full"
+  pending="$record.pending"
+
+  # A link among the records, or in a folder above them, could make a user's
+  # file look like ours. ~/.local/state itself may be a link.
+  p="${record%/*}"
+  while [[ "$p" != "$state" ]]; do
+    if [[ -L "$p" ]]; then
+      err "$INSTALL_TOOL: $p is a link; install records need a real folder. Left $target unchanged."
+      return 1
+    fi
+    p="${p%/*}"
+  done
+  for p in "$record" "$pending"; do
+    if [[ -L "$p" || ( -e "$p" && ! -f "$p" ) || "$p" -ef "$target" ]]; then
+      err "$INSTALL_TOOL: $p is not a plain install record; left $target unchanged. Remove it and run again."
+      return 1
+    fi
+  done
+  # A pending record means a run stopped part-way. It counts only if the file
+  # it announced was written.
+  if [[ -e "$pending" ]]; then
+    if same_file "$target" "$pending"; then mv -f -- "$pending" "$record"; else rm -f -- "$pending"; fi || return 1
+  fi
+
+  if [[ -e "$target" && ! -L "$target" ]]; then
+    if [[ ! -f "$target" ]]; then
+      err "$INSTALL_TOOL: $target is not a regular file; left it unchanged."
+      return 1
+    fi
+    if same_file "$src" "$target"; then
+      same_file "$src" "$record" && return 0
+    elif [[ -e "$record" ]]; then
+      same_file "$target" "$record" || {
+        # An overlapping install may have just put this same version in place.
+        [[ ! -L "$target" ]] && same_file "$src" "$target" && return 0
+        keep_file "$target" "it changed after this script installed it (you, or another program such as the desktop app)"; return 0; }
+    elif ! predates_records "$INSTALL_TOOL"; then
+      keep_file "$target" "it was not installed by this script"; return 0
+    fi
+  fi
+
+  # Announce the new version first: if that fails, nothing has changed yet. The
+  # name appears only once the copy is complete.
+  p="$pending.$$"
+  local announced=false
+  if ( umask 077; { [[ -d "${record%/*}" ]] || mkdir -p "${record%/*}"; } && write_new "$src" "$p" ); then
+    # From here on $p is ours to clean up; before that it may be someone's file.
+    if mv -n -- "$p" "$pending" && [[ ! -e "$p" ]]; then announced=true; else rm -f -- "$p" || true; fi
+  fi
+  if ! $announced; then
+    if [[ -e "$p" || -L "$p" ]]; then
+      err "$INSTALL_TOOL: $p is in the way, perhaps left by an install that was stopped; left $target unchanged. Move it away and run again."
+      return 1
+    fi
+    err "$INSTALL_TOOL: could not write an install record in $HOME/.local/state/agency-agents; left $target unchanged."
+    return 1
+  fi
+  if [[ -L "$target" ]] || ! same_file "$src" "$target"; then
+    local rc=0
+    replace_file "$src" "$target" "$dir" "$full" "$record" || rc=$?
+    if (( rc != 0 )); then
+      rm -f -- "$pending"
+      (( rc == 2 )) && return 0   # kept, and reported
+      return 1
+    fi
+  fi
+  mv -f -- "$pending" "$record" || { err "$INSTALL_TOOL: could not finish the install record for $target; run again."; return 1; }
+}
+
+# is_shortcut <file> — true for a Windows shortcut. With winsymlinks:lnk, Git
+# Bash keeps a link as one, and a moved link then looks like a plain file.
+is_shortcut() {
+  [[ "$(od -An -v -tx1 -N20 < "$1" | tr -d ' \n')" == 4c0000000114020000000000c000000000000046 ]]
+}
+
+# replace_file <src> <target> <dir> <full path> <record> — put our version in
+# place. The old file is moved aside and checked before it is deleted, and the
+# new one never replaces a file that appeared meanwhile, so a save or another
+# install at the wrong moment is kept. Returns 2 when it left such a file.
+replace_file() {
+  local src="$1" target="$2" full="$4" known="$5"
+  local staged="${3%/}/.${2##*/}.agency-new.$$" aside="${3%/}/.${2##*/}.agency-old.$$" moved=false ours=true
+  local left link="" relink="" old="${3%/}/.${2##*/}.agency-old."
+  [[ -L "$target" ]] && link="$(readlink "$target")"
+  for left in "$old"*; do
+    [[ -e "$left" || -L "$left" ]] || continue
+    [[ "${left#"$old"}" =~ ^[0-9]+$ ]] || continue   # not a name we use
+    warn "$INSTALL_TOOL: found $left, set aside by an earlier install or one that is still running. Wait until all installs finish, then check it for your changes before deleting it."
+    if [[ "$left" == "$aside" ]]; then err "$INSTALL_TOOL: left $target unchanged."; return 1; fi
+  done
+  if [[ -e "$target" && ! -L "$target" ]]; then
+    if [[ ! -w "$target" ]]; then
+      err "$INSTALL_TOOL: $target is read-only; left it unchanged."; return 1
+    fi
+    if [[ ! -e "$known" ]]; then
+      backup_file "$target" "$full" || return 1
+      known="$BACKUP_DIR$full"
+    fi
+  fi
+  if ! write_new "$src" "$staged"; then
+    if [[ -e "$staged" || -L "$staged" ]]; then
+      err "$INSTALL_TOOL: $staged is in the way, perhaps left by an install that was stopped; left $target unchanged. Move it away and run again."; return 1
+    fi
+    err "$INSTALL_TOOL: could not write in $3; left $target unchanged."; return 1
+  fi
+  if [[ -e "$target" || -L "$target" ]]; then
+    # An update keeps the file's permissions.
+    if [[ ! -L "$target" ]] && ! { cp -p "$target" "$staged" && cat "$src" > "$staged"; }; then
+      rm -f -- "$staged"; err "$INSTALL_TOOL: could not write in $3; left $target unchanged."; return 1
+    fi
+    if ! mv -n -- "$target" "$aside" || [[ ! -e "$aside" && ! -L "$aside" ]]; then
+      rm -f -- "$staged"; err "$INSTALL_TOOL: could not replace $target; left it unchanged."; return 1
+    fi
+    moved=true
+    if [[ -L "$aside" ]]; then
+      [[ "$(readlink "$aside")" == "$REPO_ROOT/"* ]] || ours=false
+    elif [[ "$link" == "$REPO_ROOT/"* ]] && is_shortcut "$aside"; then
+      relink="$link"            # still our link; moving it back would not restore it
+    else
+      same_file "$aside" "$known" || ours=false
+    fi
+  fi
+  # mv -n reports success even when it declines, so look at what is left.
+  if $ours && mv -n -- "$staged" "$target" && [[ ! -e "$staged" ]]; then
+    if $moved; then rm -f -- "$aside"; fi
+    return 0
+  fi
+  rm -f -- "$staged"
+  if $moved; then
+    if [[ ! -e "$target" && ! -L "$target" ]]; then
+      if [[ -n "$relink" ]]; then
+        if ! ln -s "$relink" "$target" || [[ ! -L "$target" || "$(readlink "$target")" != "$relink" ]]; then
+          err "$INSTALL_TOOL: could not restore the link at $target. Leave $aside in place. Check the destination and retry the copy install."
+          return 1
+        fi
+        rm -f -- "$aside" || { err "$INSTALL_TOOL: restored the link but could not remove $aside."; return 1; }
+      else
+        mv -n -- "$aside" "$target" || true
+      fi
+      if [[ -e "$aside" || -L "$aside" ]]; then
+        err "$INSTALL_TOOL: could not put $target back. Your file is safe in $aside; move it back yourself."
+        return 1
+      fi
+      if $ours; then err "$INSTALL_TOOL: could not replace $target; put it back."; return 1; fi
+    elif $ours; then
+      rm -f -- "$aside"         # recorded or backed up; the newer file stays
+    else
+      # Either a late save, or our own old copy when another install ran.
+      warn "$target was replaced by something else during the install. The file that was there before is in $aside; check it for your changes before deleting it."
+    fi
+  elif [[ ! -e "$target" && ! -L "$target" ]]; then
+    err "$INSTALL_TOOL: could not write $target."; return 1
+  fi
+  # An overlapping install may have put this same version in place; it also
+  # writes the record. There is nothing to report.
+  [[ ! -L "$target" ]] && same_file "$src" "$target" && return 2
+  keep_file "$target" "it changed while this script was running"
+  return 2
+}
+
 # install_file <src> <dest> — copy, or symlink when --link is set.
 install_file() {
   local target="$2"
-  # Directory destinations have a trailing slash. Do not follow a leaf
-  # symlink to a directory when deciding which file belongs to the installer.
-  if [[ "$target" == */ ]] || { ! $USE_LINK && [[ -d "$target" ]]; }; then
+  # Directory destinations have a trailing slash. Anything else names the file
+  # itself, even when a directory or a link to one is in its place.
+  if [[ "$target" == */ ]]; then
     target="${target%/}/$(basename "$1")"
   fi
   if [[ -L "$target" ]]; then
     local link_to; link_to="$(readlink "$target")"
     if [[ "$link_to" == "$REPO_ROOT/"* ]]; then
       # An installer-owned link may be refreshed or switched to a copy.
-      rm -f -- "$target"
+      if $USE_LINK; then rm -f -- "$target"; fi
     else
       warn "Skipped $target — it is a symlink to $link_to; not overwriting it."
       [[ -n "${SKIPPED_LOG:-}" ]] && printf '%s -> %s\n' "$target" "$link_to" >> "$SKIPPED_LOG"
@@ -337,8 +585,22 @@ install_file() {
   if $USE_LINK; then
     ln -s "$1" "$target"
   else
-    cp "$1" "$2"
+    copy_file "$1" "$target"
   fi
+}
+
+# skip_linked_dir <dir> — true, after reporting the skip, when one agent's
+# folder (a skill or a workspace) in the destination is a symlink. That folder
+# is not ours: writing into it changes files outside the destination (a user's
+# own skill, or another tool's copy). Callers create the folder with a plain
+# mkdir -p after this check, so a real error, such as a file in the way, still
+# fails the tool.
+skip_linked_dir() {
+  [[ -L "$1" ]] || return 1
+  local link_to; link_to="$(readlink "$1")"
+  warn "Skipped $1 — it is a symlink to $link_to; not writing into it."
+  [[ -n "${SKIPPED_LOG:-}" ]] && printf '%s -> %s\n' "$1" "$link_to" >> "$SKIPPED_LOG"
+  return 0
 }
 
 # resolve_dest <tool> <default> — --path > $ENV_VAR > default.
@@ -359,7 +621,7 @@ path_collision_group() {
   case "$1" in
     claude-code|copilot|gemini-cli|opencode|qwen|zcode)
                                      printf 'agent-md' ;;       # <slug>.md, or the source's name
-    antigravity|osaurus|dsh)         printf 'agency-skill' ;;   # agency-<slug>/SKILL.md
+    antigravity|osaurus|dsh|trae|mcode) printf 'agency-skill' ;; # agency-<slug>/SKILL.md
     *)                               printf '' ;;
   esac
 }
@@ -399,6 +661,7 @@ resolve_dest() {
     hermes)      var="HERMES_PLUGIN_DIR" ;;
     vibe)        var="VIBE_HOME" ;;
     dsh)         var="DSH_SKILLS_DIR" ;;
+    trae)        var="TRAE_SKILLS_DIR" ;;
   esac
   if [[ -n "$var" && -n "${!var:-}" ]]; then
     if [[ "$tool" == "claude-code" ]]; then
@@ -426,7 +689,7 @@ resolve_tool_path() {
     zcode) bin="zcode" ;;
     kimi) bin="kimi" ;; codex) bin="codex" ;; antigravity) bin="" ;;
     osaurus) bin="osaurus" ;; hermes) bin="hermes" ;; vibe) bin="vibe" ;;
-    dsh) bin="dsh" ;;
+    dsh) bin="dsh" ;; trae) bin="trae" ;; mcode) bin="mcode" ;;
   esac
   [[ -n "$bin" ]] && command -v "$bin" 2>/dev/null
 }
@@ -546,6 +809,8 @@ detect_osaurus()      { command -v osaurus >/dev/null 2>&1 || [[ -d "${HOME}/.os
 detect_hermes()       { command -v hermes >/dev/null 2>&1 || [[ -d "${HERMES_HOME:-${HOME}/.hermes}" ]]; }
 detect_vibe()         { command -v vibe >/dev/null 2>&1 || [[ -d "${VIBE_HOME:-${HOME}/.vibe}" ]]; }
 detect_dsh()          { command -v dsh >/dev/null 2>&1 || [[ -d "${DSH_HOME:-${HOME}/.dsh}" ]]; }
+detect_trae()         { command -v trae >/dev/null 2>&1 || [[ -d "${HOME}/.trae" || -d "${HOME}/.trae-cn" ]]; }
+detect_mcode()        { command -v mcode >/dev/null 2>&1 || [[ -d "${MINIMAX_DATA_DIR:-${MAVIS_DATA_DIR:-${HOME}/.minimax}}" ]]; }
 
 is_detected() {
   case "$1" in
@@ -566,6 +831,8 @@ is_detected() {
     hermes)      detect_hermes      ;;
     vibe)        detect_vibe        ;;
     dsh)         detect_dsh         ;;
+    trae)        detect_trae        ;;
+    mcode)       detect_mcode       ;;
     *)           return 1 ;;
   esac
 }
@@ -590,6 +857,8 @@ tool_label() {
     hermes)      printf "%-14s  %s" "Hermes"       "(~/.hermes/plugins)"     ;;
     vibe)        printf "%-14s  %s" "Mistral Vibe" "(~/.vibe/agents)"        ;;
     dsh)         printf "%-14s  %s" "DeepSeek Harness" "(~/.dsh/skills)"     ;;
+    trae)        printf "%-14s  %s" "Trae"         "(~/.trae/skills)"        ;;
+    mcode)       printf "%-14s  %s" "MiniMax Code" "(~/.minimax/skills)"     ;;
   esac
 }
 
@@ -713,7 +982,7 @@ tool_simple_name() {
     claude-code) echo "Claude Code";; copilot) echo "Copilot";; antigravity) echo "Antigravity";;
     gemini-cli) echo "Gemini CLI";; opencode) echo "OpenCode";; openclaw) echo "OpenClaw";;
     cursor) echo "Cursor";; aider) echo "Aider";; windsurf) echo "Windsurf";;
-    qwen) echo "Qwen Code";; zcode) echo "ZCode";; kimi) echo "Kimi Code";; codex) echo "Codex";; osaurus) echo "Osaurus";; dsh) echo "DeepSeek Harness";; *) echo "$1";;
+    qwen) echo "Qwen Code";; zcode) echo "ZCode";; kimi) echo "Kimi Code";; codex) echo "Codex";; osaurus) echo "Osaurus";; dsh) echo "DeepSeek Harness";; trae) echo "Trae";; mcode) echo "MiniMax Code";; *) echo "$1";;
   esac
 }
 
@@ -911,6 +1180,7 @@ install_antigravity() {
   while IFS= read -r -d '' d; do
     local name; name="$(basename "$d")"
     slug_allowed "$name" || continue
+    skip_linked_dir "$dest/$name" && continue
     mkdir -p "$dest/$name"
     install_file "$d/SKILL.md" "$dest/$name/SKILL.md"
     incr count
@@ -928,6 +1198,7 @@ install_osaurus() {
   while IFS= read -r -d '' d; do
     local name; name="$(basename "$d")"
     slug_allowed "$name" || continue
+    skip_linked_dir "$dest/$name" && continue
     mkdir -p "$dest/$name"
     install_file "$d/SKILL.md" "$dest/$name/SKILL.md"
     incr count
@@ -945,6 +1216,7 @@ install_dsh() {
   while IFS= read -r -d '' d; do
     local name; name="$(basename "$d")"
     slug_allowed "$name" || continue
+    skip_linked_dir "$dest/$name" && continue
     mkdir -p "$dest/$name"
     install_file "$d/SKILL.md" "$dest/$name/SKILL.md"
     incr count
@@ -954,6 +1226,123 @@ install_dsh() {
   if command -v dsh >/dev/null 2>&1; then
     warn "DeepSeek Harness: activate an agent with /agency-<slug> or by name in conversation."
   fi
+}
+
+# Trae (international) reads user skills from ~/.trae/skills and Trae CN from
+# ~/.trae-cn/skills; both read <project>/.trae/skills. Default to Trae CN's
+# directory only when it is the one present.
+trae_user_skills_dir() {
+  if [[ ! -d "${HOME}/.trae" && -d "${HOME}/.trae-cn" ]]; then
+    printf '%s' "${HOME}/.trae-cn/skills"
+  else
+    printf '%s' "${HOME}/.trae/skills"
+  fi
+}
+
+install_trae() {
+  local src="$INTEGRATIONS/trae"
+  local dest; dest="$(resolve_dest trae "$(trae_user_skills_dir)")"
+  local count=0
+  [[ -d "$src" ]] || { err "integrations/trae missing. Run convert.sh first."; return 1; }
+  mkdir -p "$dest"
+  local d
+  while IFS= read -r -d '' d; do
+    local name; name="$(basename "$d")"
+    slug_allowed "$name" || continue
+    skip_linked_dir "$dest/$name" && continue
+    mkdir -p "$dest/$name"
+    install_file "$d/SKILL.md" "$dest/$name/SKILL.md"
+    incr count
+  done < <(find "$src" -mindepth 1 -maxdepth 1 -type d -print0)
+  ok "Trae: $count skills -> $dest"
+  warn "Trae: set TRAE_SKILLS_DIR=.trae/skills (in a project) to install there instead."
+}
+
+# mcode_has_data <dir> — true when MiniMax Code would treat the folder as in
+# use. Like the app, ignore its config markers and an empty workspace.
+mcode_has_data() {
+  local f
+  [[ -d "$1" ]] || return 1
+  [[ -r "$1" && -x "$1" ]] || return 0
+  for f in "$1"/* "$1"/.[!.]* "$1"/..?*; do
+    [[ -e "$f" || -L "$f" ]] || continue
+    case "${f##*/}" in
+      .config-state.json|.config-state.json.lock|.config-state.json.lock.reclaim|\
+      .config-reset-pending) continue ;;
+      workspace) [[ -d "$f" && -z "$(ls -A "$f" 2>&1)" ]] && continue ;;
+    esac
+    [[ "${f##*/}" =~ ^\.config-state\.json\.[0-9]+\.[0-9a-f-]{36}\.tmp$ ]] && continue
+    return 0
+  done
+  return 1
+}
+
+# mcode_real_dir <dir> — the folder's real absolute path, which need not exist
+# yet: the part that exists is resolved, and the rest is added back.
+mcode_real_dir() {
+  local p="$1" rest="" part
+  [[ "$p" == /* ]] || p="$PWD/$p"
+  while [[ ! -d "$p" ]]; do
+    part="${p##*/}"; p="${p%/*}"; p="${p:-/}"
+    [[ -z "$part" || "$part" == . ]] || rest="/$part$rest"
+  done
+  p="$(CDPATH= cd -- "$p" && pwd -P)" || return 1
+  printf '%s' "${p%/}$rest"
+}
+
+# mcode_unmoved_data <data folder> — print "<old folder> <tab> <new folder>" when
+# the desktop app still has older data to move. It moves ~/.mavis to ~/.minimax
+# (or ~/.mavis-<profile> to ~/.minimax-<profile>) only while the new folder is
+# empty, so installing there first would hide the old sessions.
+mcode_unmoved_data() {
+  local home root name old new
+  home="$(mcode_real_dir "$HOME")" && root="$(mcode_real_dir "$1")" || return 1
+  name="${root#"$home/"}"; name="${name%%/*}"
+  case "$name" in .minimax|.minimax-*) ;; *) return 1 ;; esac
+  new="$home/$name"; old="$home/.mavis${name#.minimax}"
+  [[ "$old" -ef "$new" ]] && return 1
+  mcode_has_data "$old" || return 1
+  # A new folder that can't be read may be empty, so it doesn't count as in use.
+  [[ -d "$new" && ! -r "$new" ]] || ! mcode_has_data "$new" || return 1
+  printf '%s\t%s' "$old" "$new"
+}
+
+# MiniMax Code reads user skills from <data folder>/skills and project skills
+# from <project>/.minimax/skills. It always adds skills/ to the data folder.
+install_mcode() {
+  local src="$INTEGRATIONS/mcode"
+  local data_root="${MINIMAX_DATA_DIR:-${MAVIS_DATA_DIR:-${HOME}/.minimax}}"
+  data_root="${data_root%/}"
+  local dest; dest="$(resolve_dest mcode "$data_root/skills")"
+  local count=0
+  [[ -d "$src" ]] || { err "integrations/mcode missing. Run convert.sh first."; return 1; }
+  local unmoved
+  if [[ -z "$OVERRIDE_PATH" ]] && unmoved="$(mcode_unmoved_data "$data_root")"; then
+    err "MiniMax Code: ${unmoved%%$'\t'*} holds older data that hasn't moved to ${unmoved#*$'\t'} yet. Open the MiniMax Code desktop app once so it can move it, then run this again. If you only use the command line, run it with --tool mcode --path \"$data_root/skills\" instead, which skips this check."
+    return 1
+  fi
+  # MiniMax Code ignores a SKILL.md that links to a file outside its own folder,
+  # so --link would report success and add nothing.
+  if $USE_LINK; then
+    warn "MiniMax Code: it doesn't load linked skill files, so these are copied. After updating agents, run convert.sh --tool mcode, then install again."
+    local USE_LINK=false
+  fi
+  mkdir -p "$dest"
+  local d
+  while IFS= read -r -d '' d; do
+    local name; name="$(basename "$d")"
+    slug_allowed "$name" || continue
+    skip_linked_dir "$dest/$name" && continue
+    mkdir -p "$dest/$name"
+    install_file "$d/SKILL.md" "$dest/$name/SKILL.md"
+    incr count
+  done < <(find "$src" -mindepth 1 -maxdepth 1 -type d -print0)
+  ok "MiniMax Code: $count skills -> $dest"
+  if (( count > 50 )); then
+    warn "MiniMax Code: with this many skills, it may list some by name only, without a description, including your own and its built-in ones. Use --division to install fewer."
+  fi
+  warn "MiniMax Code: use --path .minimax/skills (from a project root) to install there instead."
+  warn "MiniMax Code: type /agency-<slug> to use an agent, or /skills to turn skills on or off."
 }
 
 install_gemini_cli() {
@@ -999,7 +1388,7 @@ install_opencode() {
 install_openclaw() {
   local src="$INTEGRATIONS/openclaw"
   local dest; dest="$(resolve_dest openclaw "${HOME}/.openclaw/agency-agents")"
-  local count=0
+  local count=0 skipped=0
   local existing_agents=""
   local failed_names=""   # a string, not an array: bash 3.2 + set -u rejects "${empty[@]}"
   [[ -d "$src" ]] || { err "integrations/openclaw missing. Run convert.sh first."; return 1; }
@@ -1020,6 +1409,8 @@ install_openclaw() {
     local name; name="$(basename "$d")"
     slug_allowed "$name" || continue
     [[ -f "$d/SOUL.md" && -f "$d/AGENTS.md" && -f "$d/IDENTITY.md" ]] || continue
+    # A skipped workspace is neither installed nor registered.
+    if skip_linked_dir "$dest/$name"; then (( skipped++ )) || true; continue; fi
     mkdir -p "$dest/$name"
     install_file "$d/SOUL.md" "$dest/$name/SOUL.md"
     install_file "$d/AGENTS.md" "$dest/$name/AGENTS.md"
@@ -1036,13 +1427,15 @@ install_openclaw() {
     fi
     (( count++ )) || true
   done < <(find "$src" -mindepth 1 -maxdepth 1 -type d -print0)
-  if (( count == 0 )); then
+  if (( count == 0 && skipped == 0 )) && [[ -z "$failed_names" ]]; then
     err "integrations/openclaw contains no generated workspaces. Run ./scripts/convert.sh --tool openclaw first."
     return 1
   fi
-  ok "OpenClaw: $count workspaces -> $dest"
-  if command -v openclaw >/dev/null 2>&1; then
-    warn "OpenClaw: run 'openclaw gateway restart' to activate new agents"
+  if (( count > 0 )); then
+    ok "OpenClaw: $count workspaces -> $dest"
+    if command -v openclaw >/dev/null 2>&1; then
+      warn "OpenClaw: run 'openclaw gateway restart' to activate new agents"
+    fi
   fi
   if [[ -n "$failed_names" ]]; then
     err "OpenClaw: not registered: $failed_names. Their workspaces are copied; re-run to retry registration."
@@ -1168,6 +1561,7 @@ install_kimi() {
   while IFS= read -r -d '' d; do
     local name; name="$(basename "$d")"
     slug_allowed "$name" || continue
+    skip_linked_dir "$dest/$name" && continue
     mkdir -p "$dest/$name"
     install_file "$d/agent.yaml" "$dest/$name/agent.yaml"
     install_file "$d/system.md" "$dest/$name/system.md"
@@ -1543,6 +1937,7 @@ PY
 }
 
 install_tool() {
+  INSTALL_TOOL="$1"; BACKUP_DIR=""
   ensure_converted "$1"
   case "$1" in
     claude-code) install_claude_code ;;
@@ -1562,6 +1957,8 @@ install_tool() {
     hermes)      install_hermes      ;;
     vibe)        install_vibe        ;;
     dsh)         install_dsh         ;;
+    trae)        install_trae        ;;
+    mcode)       install_mcode       ;;
   esac
 }
 
@@ -1569,9 +1966,6 @@ install_tool() {
 # Entry point
 # ---------------------------------------------------------------------------
 main() {
-  SKIPPED_LOG="$(mktemp "${TMPDIR:-/tmp}/agency-install-skipped.XXXXXX")"
-  export SKIPPED_LOG
-  trap 'rm -f "$SKIPPED_LOG"' EXIT
   local tool="all"
   local interactive_mode="auto"
   local use_parallel=false
@@ -1786,9 +2180,9 @@ main() {
   box_bot
   printf "\n"
   if [[ -s "$SKIPPED_LOG" ]]; then
-    warn "Not installed: $(wc -l < "$SKIPPED_LOG" | tr -d ' ') file(s) whose destination is an existing user file or foreign symlink:"
+    warn "Not installed: $(wc -l < "$SKIPPED_LOG" | tr -d ' ') file(s), for the reasons shown:"
     sed 's/^/    /' "$SKIPPED_LOG" >&2
-    warn "Move or remove those destinations, then re-run to install them."
+    warn "To install one of these, move what is there now somewhere safe, then run again."
   fi
   dim "  Run ./scripts/convert.sh to regenerate after adding or editing agents."
   printf "\n"
@@ -1798,4 +2192,20 @@ main() {
   fi
 }
 
-main "$@"
+# main runs in a subshell, and this shell owns the temp file. bash 3.2 (macOS's
+# /bin/bash), under set -e, runs an EXIT trap with $? = 0 after an expansion
+# error — an unset variable under set -u, or a missing value caught by ${2:?} —
+# and then exits 0, so with the trap in main's own shell `install.sh --tool`
+# printed its error and reported success. The subshell holds no cleanup trap
+# (the picker sets one only while it is on screen, and used to clear this one)
+# and exits 1 on those errors; this shell removes the file and exits with main's
+# real status. A signal sent to this shell's pid alone, not to its process
+# group as Ctrl-C does, leaves main running to the end.
+SKIPPED_LOG="$(mktemp "${TMPDIR:-/tmp}/agency-install-skipped.XXXXXX")"
+export SKIPPED_LOG
+trap 'rm -f "$SKIPPED_LOG"' EXIT
+set +e
+( set -e; main "$@" )
+main_status=$?
+set -e
+exit "$main_status"

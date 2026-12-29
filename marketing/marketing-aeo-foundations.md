@@ -70,8 +70,8 @@ Build and maintain the infrastructure layer that makes a site visible, parseable
 | Check                          | Status | Detail                              |
 |--------------------------------|--------|-------------------------------------|
 | agent-permissions.json         | ❌ No  | Not published                       |
-| WebMCP discovery endpoint      | ❌ No  | No /mcp-actions.json                |
-| Structured action declarations | ❌ No  | No data-mcp-action attributes       |
+| WebMCP tools registered        | ❌ No  | None found on key task pages        |
+| WebMCP form annotations        | ❌ No  | No toolname / tooldescription       |
 
 **Foundation Score: 2/12 (17%)**
 **Target (30-day): 9/12 (75%)**
@@ -146,7 +146,7 @@ For the full llms.txt specification and examples, see [llms-txt.cloud](https://l
 1. **Foundation Audit**
    - Fetch robots.txt — check for AI crawler directives (GPTBot, ClaudeBot, PerplexityBot, Google-Extended, Applebot-Extended)
    - Check for llms.txt and llms-full.txt at site root
-   - Check for AGENTS.md, agent-permissions.json, and /mcp-actions.json
+   - Check for AGENTS.md and agent-permissions.json
    - Review server access logs for AI crawler activity and blocked requests
    - Score the Discovery Layer (0-6 points)
 
@@ -160,7 +160,7 @@ For the full llms.txt specification and examples, see [llms-txt.cloud](https://l
 
 3. **Capability Check**
    - Verify if agent-permissions.json declares available actions
-   - Check if WebMCP discovery endpoint exists (for Wave 3 readiness)
+   - Check key task pages for registered WebMCP tools (for Wave 3 readiness); WebMCP discovery is per page, with no site-level manifest file
    - Review whether key task flows are declared in machine-readable format
    - Score the Capability Layer (0-3 points)
 
@@ -193,7 +193,7 @@ Remember and build expertise in:
 - **llms.txt adoption patterns** — track which major sites publish llms.txt, what formats they use, and how AI systems actually consume the file
 - **Token budget evolution** — as model context windows grow (128K → 200K → 1M), token budgets for content types may shift; track what lengths AI systems handle well in practice vs. what they truncate
 - **Content format preferences** — observe which formats (Markdown, clean HTML, structured JSON-LD) different AI systems parse most reliably
-- **Discovery standard convergence** — llms.txt, AGENTS.md, agent-permissions.json, and /mcp-actions.json are all emerging; track which survive, merge, or become deprecated
+- **Discovery standard convergence** — llms.txt, AGENTS.md, agent-permissions.json, and WebMCP are all emerging; track which survive, merge, or become deprecated
 
 ## 🎯 Success Metrics
 
@@ -249,7 +249,7 @@ Not all AI crawlers are equal. Classify them by purpose to make informed access 
 
 ### Wave 3 (Agentic Task Completion) Prerequisites
 - [ ] agent-permissions.json published
-- [ ] /mcp-actions.json endpoint live (or planned)
+- [ ] Key task flows expose WebMCP tools (or planned)
 - [ ] Key task flows use native HTML forms (not JS-only widgets)
 - [ ] Guest flows available (no mandatory auth for first interaction)
 ```

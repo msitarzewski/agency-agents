@@ -86,4 +86,6 @@ integrations/vibe/agents/
 integrations/vibe/prompts/
 integrations/zcode/agents/
 integrations/dsh/agency-*/
+integrations/trae/agency-*/
+integrations/mcode/agency-*/
 graphify-out/
