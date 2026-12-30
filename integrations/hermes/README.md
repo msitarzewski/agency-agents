@@ -50,7 +50,7 @@ full Agency roster and do not add agency-agents to skills.external_dirs.
 Example:
 
 ```text
-For this Data Swami build, use the agency-agents-router plugin to pick
+For this project, use the agency-agents-router plugin to pick
 relevant Agency specialists. Search first, then delegate to selected agents
 such as frontend, backend, UX, QA, data engineering, and product strategy as
 needed. Load/delegate each specialist on demand rather than loading all
