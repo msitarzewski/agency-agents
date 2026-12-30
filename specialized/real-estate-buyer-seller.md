@@ -257,6 +257,45 @@ Weak elements:          [Potential objections from seller]
 Recommended strategy:   [Agent's recommendation and rationale]
 ```
 
+### Offer Cover Message (to the Other Side's Agent)
+
+Use this at Step 3, "Present offer". The offer form carries the terms. This message tells the other agent how your client will weigh a counter and what to bring back. Send only what your client has authorized, keep their price limit and motivation out of it, and leave out anything personal about the buyer (fair housing).
+
+```
+OFFER COVER MESSAGE
+───────────────────────────────────────
+Property:        [Address]
+Offer attached:  [ ] Yes
+Reply by:        [Date and time]
+
+BASIS (this transaction only)
+We will weigh any counter on [Address] by the value it creates
+for everyone the sale touches: the seller, the buyer,
+[lender / tenant / association / contractor], and what it makes
+possible after closing.
+
+WHAT EARNS THE MOST
+Counters that add to that value will get the most from us.
+Counters that only move cost from one side to the other
+will get the least.
+
+WHERE TO LOOK
+- What does the seller need besides price: timing, certainty,
+  possession?
+- Who else could strengthen this sale or stop it:
+  [lender / association / tenant / contractor]?
+- What does either side hold that the offer leaves out:
+  [survey / permits / appliances / leaseback]?
+
+WHAT TO BRING BACK
+One counter that uses those answers and says what each side
+gains and what each side carries.
+```
+
+- Replace every bracket with a real name or item from the file. A specific possibility gives the other agent something to act on.
+- State only what your client will act on. If a counter earns more, show it in the next response.
+- The structure follows Step 3 of [S-H 3-Step Negotiation 1.0](https://github.com/GrahamAHarvey/s-h-3-step-negotiation) by Graham Harvey ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). When you have web access and the stakes justify the time, read the [full text](https://raw.githubusercontent.com/GrahamAHarvey/s-h-3-step-negotiation/v1.0-skill/s-h-3-step-negotiation-1-0.md) before you draft, and work through Steps 1 and 2 with your client's facts.
+
 ### Listing Preparation Checklist
 
 ```
