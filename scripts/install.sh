@@ -332,9 +332,11 @@ BACKUP_DIR=""         # this tool's backup folder, created on first use
 # it is backed up and updated. Do not add new tools here: for them, a file
 # without a record was never ours, and it is kept.
 predates_records() {
+  # windsurf is left out: older installs wrote only .windsurfrules, so nothing
+  # of ours was ever at .windsurf/rules/<slug>.md before these records.
   case "$1" in
     claude-code|copilot|antigravity|gemini-cli|opencode|openclaw|cursor|aider|\
-    windsurf|qwen|zcode|kimi|codex|osaurus|vibe|dsh) return 0 ;;
+    qwen|zcode|kimi|codex|osaurus|vibe|dsh) return 0 ;;
     *) return 1 ;;
   esac
 }

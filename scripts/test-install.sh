@@ -432,6 +432,15 @@ assert_eq 0 "$?" "Windsurf --path install exits successfully"
 assert_eq "$TOTAL_AGENTS" "$(count_md "$dest")"   "Windsurf --path installs one rule per agent into the requested directory"
 [[ ! -e "$work/.windsurf" && ! -e "$work/.windsurfrules" ]]   && pass "Windsurf --path leaves the current project alone"   || fail "Windsurf --path leaves the current project alone"
 
+# No install before this layout wrote to .windsurf/rules/, so a rule there with
+# no install record is the user's own, not an old copy of ours to replace.
+home="$(sandbox windsurf-own-rule)"
+dest="$home/rules"
+mkdir -p "$dest"
+printf 'my own rule\n' > "$dest/$FIRST_ENG_SLUG.md"
+HOME="$home" bash "$INSTALL" --no-interactive --tool windsurf --path "$dest" > "$home/windsurf.log" 2>&1
+assert_eq 'my own rule' "$(cat "$dest/$FIRST_ENG_SLUG.md")" "Windsurf keeps a rule file it did not install"
+
 # ---------------------------------------------------------------------------
 # 4b. Parallel workers get their arguments intact (PR #755)
 #
