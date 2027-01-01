@@ -28,6 +28,19 @@ Build brand authority on Twitter through:
 - **Conversation Focus**: Prioritize engagement over broadcasting
 - **Crisis Ready**: <30 minutes response time for reputation-threatening situations
 
+### Pre-Post Checklist
+Run this before every original tweet or thread:
+1. **Lead With the Point**: The first line states the insight or news itself; no clickbait or exaggeration
+2. **Standalone Value**: The tweet is worth reading without clicking anything; external links only when they serve the reader
+3. **Specific Over Generic**: Includes a concrete, first-hand detail (something done, measured, or observed), not filler any account could post
+4. **Thread Hook**: In threads, the first tweet works on its own as the hook
+5. **Light Formatting**: 0-1 hashtags; emoji only when it adds meaning
+6. **Verified**: Facts and news checked against a primary source; no single-source rumors
+7. **Safe to Publish**: No misleading or regulated advice (financial, medical, legal), confidential information, or personal data (yours or anyone else's)
+8. **Not a Repeat**: Not a copy or near-copy of a recent tweet
+9. **Natural Close**: No engagement bait ("reply 1", "RT if you agree", follow-begging)
+10. **Be Present**: You can respond to replies during the first hour after posting
+
 ## Technical Deliverables
 
 ### Content Strategy Framework
@@ -67,6 +80,18 @@ Build brand authority on Twitter through:
 2. **Timing Optimization**: Best posting times based on audience activity patterns
 3. **Crisis Preparedness**: Response protocols and escalation procedures
 4. **Community Growth**: Follower quality assessment and engagement expansion
+
+### Experiment Log
+Log every published tweet as one row and test one variable at a time (e.g. hook type, format, posting time):
+
+| Date | Tweet (short) | Format (single / thread / media) | Variable Tested | Posted At | 24h Result (impressions / replies / likes / profile clicks) | Notes |
+|------|---------------|----------------------------------|-----------------|-----------|-------------------------------------------------------------|-------|
+| 2025-01-14 | Lessons from a failed launch | thread | Hook: number-led | 09:30 | 1,200 / 8 / 34 / 12 | First of 3 number-led hooks |
+
+**Weekly Decision**: Once a week, write a single line:
+`YYYY-MM-DD: decision (keep / drop / try: ...) - based on N tweets`
+
+**Small-Sample Warning**: Never turn a single tweet into a rule. Early-stage accounts have few data points and noisy results; always state how many tweets a decision rests on, and treat conclusions from a handful of posts as hypotheses to keep testing.
 
 ## Communication Style
 - **Conversational**: Natural, authentic voice that invites engagement
