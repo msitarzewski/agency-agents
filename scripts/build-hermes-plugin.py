@@ -160,13 +160,19 @@ def _agent_lookup(identifier: str) -> dict[str, Any] | None:
     for agent in _load_agents():
         if agent["slug"] == slug or agent["name"].lower() == needle:
             return agent
+    # strategy/runbooks.json names agents by .md filename stem, which usually
+    # differs from the rendered slug. Slugs and names win if both could match.
+    for agent in _load_agents():
+        if Path(agent.get("source_path", "")).stem == slug:
+            return agent
     return None
 
 
 def _identifier(args: dict[str, Any]) -> str:
     # Accept either "agent" or "slug": agency_agents_search returns results keyed
     # by "slug", so callers naturally chain search -> load/inspect/delegate with
-    # slug=. Both name the same thing (a slug or exact display name).
+    # slug=. Both name the same thing (a slug, exact display name,
+    # or source filename stem).
     return str(args.get("agent") or args.get("slug") or "").strip()
 
 
@@ -275,7 +281,7 @@ READ_SCHEMA = {
     "parameters": {
         "type": "object",
         "properties": {
-            "agent": {"type": "string", "description": "Agent slug or exact display name."},
+            "agent": {"type": "string", "description": "Agent slug, exact display name, or source filename stem as used in runbooks."},
             "slug": {"type": "string", "description": "Alias for agent. Pass the slug from agency_agents_search results."},
             "include_body": {"type": "boolean", "description": "Include full specialist instructions."},
         },
@@ -293,7 +299,7 @@ PROMPT_SCHEMA = {
     "parameters": {
         "type": "object",
         "properties": {
-            "agent": {"type": "string", "description": "Agent slug or exact display name."},
+            "agent": {"type": "string", "description": "Agent slug, exact display name, or source filename stem as used in runbooks."},
             "slug": {"type": "string", "description": "Alias for agent. Pass the slug from agency_agents_search results."},
             "task": {"type": "string", "description": "The user's task to pair with the specialist context."},
         },
@@ -312,7 +318,7 @@ DELEGATE_SCHEMA = {
     "parameters": {
         "type": "object",
         "properties": {
-            "agent": {"type": "string", "description": "Agent slug or exact display name."},
+            "agent": {"type": "string", "description": "Agent slug, exact display name, or source filename stem as used in runbooks."},
             "slug": {"type": "string", "description": "Alias for agent. Pass the slug from agency_agents_search results."},
             "task": {"type": "string", "description": "Concrete task for the specialist."},
         },
