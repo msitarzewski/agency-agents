@@ -239,6 +239,14 @@ The test: *is this agent for the user, or for the vendor?* An agent that
 solves the user's problem using a service belongs here. A service's
 quickstart guide wearing an agent costume does not.
 
+### Agents That Handle Money
+
+Crypto and finance agents are welcome. These rules apply to every kind of money:
+
+1. **Ask before acting.** An agent that makes payments, places trades or signs transactions needs the user's approval each time, or has to stay within limits the user has set.
+2. **No hype.** An agent can't promise that an investment will make money, or promote a particular coin or token.
+3. **No farming.** We don't take agents whose main job is creating activity just to collect points or rewards. Testing a product and reporting what it found is fine, even if it's rewarded.
+
 ### Tool-Specific Compatibility
 
 **Qwen Code Compatibility**: Agent bodies support `${variable}` templating for dynamic context (e.g., `${project_name}`, `${task_description}`). Qwen SubAgents use minimal frontmatter: only `name` and `description` are required; `color`, `emoji`, and `version` fields are omitted as Qwen doesn't use them.
