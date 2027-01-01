@@ -221,10 +221,19 @@ those services are essential to the agent's function. When they do:
    should still be a useful persona, workflow, and expertise underneath
 3. **Don't duplicate vendor docs** — reference them, don't reproduce them.
    The agent file should read like an agent, not a getting-started guide
-4. **Prefer services with free tiers** so contributors can test the agent
+4. **Never require a paid service** — if your agent needs an outside service,
+   there has to be a free way to use it, and the agent has to say clearly what
+   it needs. The free way has to cover what the agent does, and a trial that
+   ends doesn't count. Paid services are fine as an option. The one exception
+   is a specialist in a paid platform, such as Salesforce or ArcGIS, and only
+   if you don't own or work for that platform
 5. **Disclose any connection** — if you own, maintain, work for, or are paid
    by a service your agent names, even an optional one, say so in the PR
    description. The connection alone doesn't count against your PR
+
+This isn't a place to build an audience for your project. If you own or work
+for a service, your agent can mention it where it helps with the job, but it
+has to work without it.
 
 The test: *is this agent for the user, or for the vendor?* An agent that
 solves the user's problem using a service belongs here. A service's
