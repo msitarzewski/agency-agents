@@ -95,7 +95,7 @@ description: One-line description of the agent's specialty and focus
 color: colorname or "#hexcode"        # see the note below — not any name works
 emoji: 🎯
 vibe: One-line personality hook — what makes this agent memorable
-services:                              # optional — only if the agent requires external services
+services:                              # only if it uses outside services; add "(optional)" to the name if it works without one
   - name: Service Name
     url: https://service-url.com
     tier: free                         # free, freemium, or paid
