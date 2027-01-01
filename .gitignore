@@ -89,3 +89,6 @@ integrations/dsh/agency-*/
 integrations/trae/agency-*/
 integrations/mcode/agency-*/
 graphify-out/
+
+# Optional native converter (scripts/agency-convert) build output
+scripts/agency-convert/target/
