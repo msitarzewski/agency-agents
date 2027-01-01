@@ -107,6 +107,14 @@ class DelegateBehaviorTests(unittest.TestCase):
         payload = json.loads(handler({"slug": slug, "task": "Return ROUTER_OK"}))
         return module, schema, payload
 
+    def test_null_task_does_not_launch_child(self):
+        lifecycle = FakeLifecycle()
+        _, context = load_plugin(lifecycle)
+        _, handler = context.tools["agency_agents_delegate"]
+        payload = json.loads(handler({"slug": "ux-architect", "task": None}))
+        self.assertIsNone(lifecycle.request)
+        self.assertFalse(payload["success"])
+
     def test_success_returns_child_result_without_toolsets_option(self):
         lifecycle = FakeLifecycle()
         _, schema, payload = self.invoke(lifecycle)
