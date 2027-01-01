@@ -96,6 +96,20 @@ def main() -> int:
         assert inspected["success"] is True
         assert inspected["agent"]["slug"] == slug
 
+        # With Tool Search off, Hermes passes null arguments through, so null has to mean "not given".
+        def call(tool: str, args: dict[str, Any]) -> dict[str, Any]:
+            return json.loads(ctx.tools[f"agency_agents_{tool}"]["handler"](args))
+
+        unfiltered = call("search", {"query": "backend architecture", "division": None})
+        assert unfiltered == search, "a null division should search every division"
+        assert call("search", {"query": None})["success"] is False, "a null query is not a query"
+        loaded = call("load", {"slug": slug, "task": None})
+        assert loaded == call("load", {"slug": slug}), "a null task should load no task"
+        refused = call("delegate", {"slug": slug, "task": None})
+        assert refused == {"success": False, "error": "task is required"}, (
+            "a null task should not launch a specialist"
+        )
+
         # Runbook rosters reference agents by filename stem, not rendered slug.
         inspect = ctx.tools["agency_agents_inspect"]["handler"]
         runbooks = json.loads(
