@@ -115,6 +115,24 @@ fence_closes_p() {
 # incr <varname> — increment a numeric variable in place, safely under set -e.
 incr() { printf -v "$1" '%d' "$(( ${!1:-0} + 1 ))"; }
 
+# pick_python — print the path of a python3 that has PyYAML and tomllib (3.11+).
+# Honours $PYTHON first, then python3 and the versioned names. On macOS the
+# bare `python3` is often the system 3.9 even when a newer one is installed
+# (Homebrew, pyenv, uv), so trying only `python3` made the converted-outputs
+# eval refuse to run. Returns 1 when none qualifies. Bash 3.2 safe.
+pick_python() {
+  local c
+  for c in "${PYTHON:-}" python3 python3.14 python3.13 python3.12 python3.11; do
+    [ -n "$c" ] || continue
+    command -v "$c" >/dev/null 2>&1 || continue
+    if "$c" -c 'import yaml, tomllib' >/dev/null 2>&1; then
+      command -v "$c"
+      return 0
+    fi
+  done
+  return 1
+}
+
 # ---------------------------------------------------------------------------
 # 3. Terminal capability + ANSI
 # ---------------------------------------------------------------------------
