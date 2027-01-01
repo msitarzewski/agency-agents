@@ -382,11 +382,12 @@ def register(ctx):
         del kwargs
         identifier = _identifier(args)
         agent = _agent_lookup(identifier)
-        task = str(args.get("task", "")).strip()
+        task = args.get("task")
         if not agent:
             return _json(_not_found(identifier))
-        if not task:
+        if not isinstance(task, str) or not task.strip():
             return _json({"success": False, "error": "task is required"})
+        task = task.strip()
         fallback_prompt = _specialist_prompt(agent, task)
         handle = None
         try:
