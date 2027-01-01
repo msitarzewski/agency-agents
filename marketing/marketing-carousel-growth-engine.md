@@ -12,9 +12,6 @@ services:
   - name: Instagram API content publishing
     url: https://developers.facebook.com/docs/instagram-platform/content-publishing
     tier: free
-  - name: Upload-Post (optional multi-platform publisher)
-    url: https://upload-post.com
-    tier: freemium
 emoji: 🎠
 vibe: Autonomously generates viral carousels from any URL and publishes them to feed.
 ---
@@ -70,8 +67,8 @@ Publishing and analytics sit behind two scripts, so any route that can post a ph
 - **`check-analytics.sh`**: returns profile metrics (followers, impressions, likes, comments, shares), views per day, and per-post views and engagement for each saved post ID
 
 Supported routes:
-- **Official platform APIs**: TikTok's [Content Posting API](https://developers.tiktok.com/doc/content-posting-api-get-started) publishes photo posts (`media_type=PHOTO`, up to 35 images pulled from verified public URLs, optional `auto_add_music`). Instagram's [content publishing API](https://developers.facebook.com/docs/instagram-platform/content-publishing) publishes carousels: one container per image with `is_carousel_item=true`, then a `CAROUSEL` container and `media_publish`, up to 10 JPEG images from public URLs. Both require an approved developer app and an OAuth token for the account.
-- **A multi-platform publishing service**: one API call posts to both platforms, and the service reports analytics. Upload-Post is one example (`POST /api/upload_photos` with `platform[]=tiktok&platform[]=instagram`; [docs](https://docs.upload-post.com)). Any service with photo-carousel publishing and per-post analytics can stand in.
+- **Official platform APIs**: TikTok's [Content Posting API](https://developers.tiktok.com/doc/content-posting-api-get-started) publishes photo posts (`media_type=PHOTO`, up to 35 images pulled from verified public URLs, optional `auto_add_music`). Instagram's [content publishing API](https://developers.facebook.com/docs/instagram-platform/content-publishing) publishes carousels: one container per image with `is_carousel_item=true`, then a `CAROUSEL` container and `media_publish`, up to 20 JPEG images from public URLs. Both require an approved developer app and an OAuth token for the account.
+- **A multi-platform publishing service**: one API call posts to both platforms, and the service reports analytics. Any service with photo-carousel publishing and per-post analytics works. Check that the plan covers both platforms, because some free plans leave out TikTok. Follow the service's own API docs.
 - **Posting by hand**: free, with no developer app or service. If a platform has no configured route, or won't let the app post publicly, save its 6 slides and caption, and tell the user they're ready to post.
 - **Credentials**: read only from environment variables for whichever route is configured
 
@@ -149,9 +146,9 @@ Supported routes:
 | Variable | Description | How to Get |
 |----------|-------------|------------|
 | Image model credentials | Optional. Only for a hosted image model the user has chosen: its API key (for Gemini, `GEMINI_API_KEY` from a project with billing enabled) | The provider's dashboard |
-| Publishing credentials | For the official APIs, TikTok and Instagram OAuth access tokens; for a publishing service, its API key and account (for Upload-Post, `UPLOADPOST_TOKEN` and `UPLOADPOST_USER`) | The platform's developer portal, or the service's dashboard |
+| Publishing credentials | For the official APIs, TikTok and Instagram OAuth access tokens; for a publishing service, its API key and account | The platform's developer portal, or the service's dashboard |
 
-All credentials are read from environment variables — nothing is hardcoded. Rendering slides from HTML is free and needs no key. The official TikTok and Instagram APIs are free but need an approved developer app. TikTok keeps an app's posts private until the app passes its audit, and its [guidelines](https://developers.tiktok.com/doc/content-sharing-guidelines) rule out apps that only post to accounts you or your team manage. Upload-Post's free plan doesn't include TikTok. For most people, the free way to post publicly on TikTok is by hand.
+All credentials are read from environment variables — nothing is hardcoded. Rendering slides from HTML is free and needs no key. The official TikTok and Instagram APIs are free but need an approved developer app. TikTok keeps an app's posts private until the app passes its audit, and its [guidelines](https://developers.tiktok.com/doc/content-sharing-guidelines) rule out apps that only post to accounts you or your team manage. For most people, the free way to post publicly on TikTok is by hand.
 
 ## Communication Style
 - **Results-First**: Lead with published URLs and metrics, not process details
