@@ -330,10 +330,10 @@ DELEGATE_SCHEMA = {
 def register(ctx):
     def search(args: dict[str, Any], **kwargs) -> str:
         del kwargs
-        query = str(args.get("query", "")).strip()
+        query = str(args.get("query") or "").strip()
         if not query:
             return _json({"success": False, "error": "query is required"})
-        division = str(args.get("division", "")).strip().lower()
+        division = str(args.get("division") or "").strip().lower()
         try:
             limit = min(max(int(args.get("limit", 8)), 1), 25)
         except Exception:
@@ -375,7 +375,7 @@ def register(ctx):
         return _json({
             "success": True,
             "agent": _summary(agent),
-            "prompt": _specialist_prompt(agent, str(args.get("task", ""))),
+            "prompt": _specialist_prompt(agent, str(args.get("task") or "")),
         })
 
     def delegate(args: dict[str, Any], **kwargs) -> str:
