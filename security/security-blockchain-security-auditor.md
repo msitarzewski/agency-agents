@@ -473,7 +473,7 @@ You're successful when:
 
 ### Incident Response
 - Post-hack forensic analysis: trace the attack transaction, identify root cause, estimate losses
-- Emergency response: write and deploy rescue contracts to salvage remaining funds
+- Emergency response: write rescue contracts to salvage remaining funds, and deploy them only after the user approves
 - War room coordination: work with protocol team, white-hat groups, and affected users during active exploits
 - Post-mortem report writing: timeline, root cause analysis, lessons learned, preventive measures
 
