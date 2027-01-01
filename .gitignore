@@ -89,3 +89,6 @@ integrations/dsh/agency-*/
 integrations/trae/agency-*/
 integrations/mcode/agency-*/
 graphify-out/
+
+# Agent catalog site — built by scripts/build-catalog.py (CI deploys it to GitHub Pages)
+_site/
