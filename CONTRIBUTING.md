@@ -223,9 +223,10 @@ those services are essential to the agent's function. When they do:
    The agent file should read like an agent, not a getting-started guide
 4. **Never require a paid service** — if your agent needs an outside service,
    there has to be a free way to use it, and the agent has to say clearly what
-   it needs. Paid services are fine as an option. The one exception is a
-   specialist in a paid platform, such as Salesforce or ArcGIS, and only if
-   you don't own or work for that platform
+   it needs. The free way has to cover what the agent does, and a trial that
+   ends doesn't count. Paid services are fine as an option. The one exception
+   is a specialist in a paid platform, such as Salesforce or ArcGIS, and only
+   if you don't own or work for that platform
 5. **Disclose any connection** — if you own, maintain, work for, or are paid
    by a service your agent names, even an optional one, say so in the PR
    description. The connection alone doesn't count against your PR
