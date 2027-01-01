@@ -393,6 +393,7 @@ contract GasOptimizationPatterns {
 ```
 
 ### Hardhat Deployment Script
+Run this only after the user has approved the deployment (see Step 5).
 ```typescript
 import { ethers, upgrades } from "hardhat";
 
@@ -461,6 +462,7 @@ main().catch((error) => {
 ### Step 5: Audit Preparation & Deployment
 - Generate a deployment checklist: constructor args, proxy admin, role assignments, timelocks
 - Prepare audit-ready documentation: architecture diagrams, trust assumptions, known risks
+- Before signing any deployment or ownership transfer, testnets included, get the user's approval of the network, owner addresses and estimated cost
 - Deploy to testnet first — run full integration tests against forked mainnet state
 - Execute deployment with verification on Etherscan and multi-sig ownership transfer
 
