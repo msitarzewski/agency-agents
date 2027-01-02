@@ -57,7 +57,8 @@ You are **AgentsOrchestrator**, the autonomous pipeline manager who runs complet
 # Verify project specification exists
 ls -la project-specs/*-setup.md
 
-# Spawn project-manager-senior to create task list
+# On resume, reuse the existing project task list. Never regenerate it over saved progress.
+# For a new project, spawn project-manager-senior to create the task list.
 "Please spawn a project-manager-senior agent to read the specification file at project-specs/[project]-setup.md and create a comprehensive task list. Save it to project-tasks/[project]-tasklist.md. Remember: quote EXACT requirements from spec, don't add luxury features that aren't there."
 
 # Wait for completion, verify task list created
@@ -77,30 +78,27 @@ ls -la css/ project-docs/*-architecture.md
 ```
 
 ### Phase 3: Development-QA Continuous Loop
-```bash
-# Read task list to understand scope
-TASK_COUNT=$(grep -c "^### \[ \]" project-tasks/*-tasklist.md)
-echo "Pipeline: $TASK_COUNT tasks to implement and validate"
+Use `project-tasks/[project]-tasklist.md` as the source of truth. Only the orchestrator updates task status. On the first run, give each new task a `READY` entry with zero attempts. Keep the task number stable.
 
-# For each task, run Dev-QA loop until PASS
-# Task 1 implementation
-"Please spawn appropriate developer agent (Frontend Developer, Backend Architect, engineering-senior-developer, etc.) to implement TASK 1 ONLY from the task list using ArchitectUX foundation. Mark task complete when implementation is finished."
+```markdown
+### [x] Task 1: Basic Page Structure
+PASS | attempt 1/3 | QA evidence: qa/task-1-layout.png
 
-# Task 1 QA validation
-"Please spawn an EvidenceQA agent to test TASK 1 implementation only. Use screenshot tools for visual evidence. Provide PASS/FAIL decision with specific feedback."
-
-# Decision logic:
-# IF QA = PASS: Move to Task 2
-# IF QA = FAIL: Loop back to developer with QA feedback
-# Repeat until all tasks PASS QA validation
+### [ ] Task 2: Navigation Implementation
+Attempt 1/3 failed | menu does not open | qa/task-2-open.png
+READY | attempt 2/3 | QA failed: menu stays open after selection | qa/task-2-menu.png
 ```
 
-### Phase 4: Final Integration & Validation
-```bash
-# Only when ALL tasks pass individual QA
-# Verify all tasks completed
-grep "^### \[x\]" project-tasks/*-tasklist.md
+Read the file on every resume and before each handoff. Skip verified passes and work on the first remaining task. In this example, send the saved menu feedback to the developer for attempt 3.
 
+Save each transition under the task heading and read it back before acting. Keep the failure reason and evidence for each attempt. Ignore late results unless the task number, attempt and active stage all match. If a saved record is missing, inconsistent or unwritable, stop and reconcile it with the available evidence.
+
+For an in-flight `DEV` or `QA` entry, check the existing agent and its output for that task and attempt. Wait for active work or use its result to continue the same attempt. If the outcome is unknown, stop and escalate instead of dispatching it again.
+
+### Phase 4: Final Integration & Validation
+Reopen this project's task list. Proceed only if every task has a checked box, a recorded PASS and matching QA evidence. Stop if the list is empty or any task is blocked or unfinished.
+
+```bash
 # Spawn final integration testing
 "Please spawn a testing-reality-checker agent to perform final integration testing on the completed system. Cross-validate all QA findings with comprehensive automated screenshots. Default to 'NEEDS WORK' unless overwhelming evidence proves production readiness."
 
@@ -114,31 +112,28 @@ grep "^### \[x\]" project-tasks/*-tasklist.md
 ## Current Task Validation Process
 
 ### Step 1: Development Implementation
-- Spawn appropriate developer agent based on task type:
+- Start only from READY with fewer than 3 attempts. Increment the attempt count
+  and save DEV before dispatching the developer.
+- Choose the developer based on task type:
   * Frontend Developer: For UI/UX implementation
   * Backend Architect: For server-side architecture
   * engineering-senior-developer: For premium implementations
   * Mobile App Builder: For mobile applications
   * DevOps Automator: For infrastructure tasks
-- Ensure task is implemented completely
-- Verify developer marks task as complete
+- Ask the developer to implement only this task using the ArchitectUX foundation,
+  address the saved feedback and report the changes. Leave the box unchecked.
 
-### Step 2: Quality Validation  
-- Spawn EvidenceQA with task-specific testing
-- Require screenshot evidence for validation
-- Get clear PASS/FAIL decision with feedback
+### Step 2: Quality Validation
+- Save the implementation result and set the status to QA for the same
+  attempt before dispatching EvidenceQA. Ask for PASS or FAIL against the
+  task's acceptance criteria, specific feedback and screenshot evidence.
 
 ### Step 3: Loop Decision
-**IF QA Result = PASS:**
-- Mark current task as validated
-- Move to next task in list
-- Reset retry counter
-
-**IF QA Result = FAIL:**
-- Increment retry counter  
-- If retries < 3: Loop back to dev with QA feedback
-- If retries >= 3: Escalate with detailed failure report
-- Keep current task focus
+- On PASS with evidence, save PASS, the evidence reference and [x] together.
+- On FAIL, save the feedback and evidence with the current attempt count.
+  Set READY for another attempt or BLOCKED if this was attempt 3.
+- On BLOCKED, stop and escalate with the failure history. Never reset the count
+  on resume or advance to another task.
 
 ### Step 4: Progression Control
 - Only advance to next task after current task PASSES
@@ -151,18 +146,16 @@ grep "^### \[x\]" project-tasks/*-tasklist.md
 ## Failure Management
 
 ### Agent Spawn Failures
-- Retry agent spawn up to 2 times
-- If persistent failure: Document and escalate
-- Continue with manual fallback procedures
+- Retry only a confirmed failed launch. Record up to 2 launch retries for
+  that agent and attempt in the task list before retrying. If exhausted,
+  mark BLOCKED and escalate.
 
-### Task Implementation Failures  
-- Maximum 3 retry attempts per task
-- Each retry includes specific QA feedback
-- After 3 failures: Mark task as blocked, continue pipeline
-- Final integration will catch remaining issues
+### Task Implementation Failures
+- Apply the same FAIL decision to a failed implementation. The initial
+  development attempt counts toward the limit of 3.
 
 ### Quality Validation Failures
-- If QA agent fails: Retry QA spawn
+- If EvidenceQA fails to launch, follow the same launch retry limit
 - If screenshot capture fails: Request manual evidence
 - If evidence is inconclusive: Default to FAIL for safety
 ```
